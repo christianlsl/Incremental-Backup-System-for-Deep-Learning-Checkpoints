@@ -1,0 +1,31 @@
+package org.chris.common.utils.compress;
+
+import org.chris.common.utils.FileUtils;
+import org.xerial.snappy.Snappy;
+
+import java.io.File;
+import java.io.IOException;
+
+
+public class SnappyCompressUtil {
+
+    public static boolean compressFile(File sourceFile, String targetPath) {
+        try {
+            byte[] fileBytes = FileUtils.getFileBytes(sourceFile);
+            byte[] compressedBytes = compress(fileBytes);
+            FileUtils.outputFileBytes(compressedBytes, targetPath);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return false;
+    }
+
+    public static byte[] compress(byte srcBytes[]) throws IOException {
+        return  Snappy.compress(srcBytes);
+    }
+
+    public static byte[] uncompress(byte[] bytes) throws IOException {
+        return Snappy.uncompress(bytes);
+    }
+
+}

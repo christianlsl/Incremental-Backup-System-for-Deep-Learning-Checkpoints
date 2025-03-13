@@ -1,0 +1,44 @@
+{
+  "id": "4457997",
+  "name": "增量备份系统",
+  "font_family": "iconfont",
+  "css_prefix_text": "icon-",
+  "description": "",
+  "glyphs": [
+    {
+      "icon_id": "11495019",
+      "name": "清理",
+      "font_class": "qingli",
+      "unicode": "e666",
+      "unicode_decimal": 58982
+    },
+    {
+      "icon_id": "6537208",
+      "name": "备份",
+      "font_class": "beifen",
+      "unicode": "e678",
+      "unicode_decimal": 59000
+    },
+    {
+      "icon_id": "7177275",
+      "name": "备份",
+      "font_class": "beifen1",
+      "unicode": "e68e",
+      "unicode_decimal": 59022
+    },
+    {
+      "icon_id": "15726868",
+      "name": "清理clear",
+      "font_class": "qingliclear",
+      "unicode": "e62a",
+      "unicode_decimal": 58922
+    },
+    {
+      "icon_id": "21053775",
+      "name": "备份设备",
+      "font_class": "beifenshebei",
+      "unicode": "e681",
+      "unicode_decimal": 59009
+    }
+  ]
+}

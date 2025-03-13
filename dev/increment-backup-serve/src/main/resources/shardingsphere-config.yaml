@@ -1,0 +1,37 @@
+dataSources:
+  ds_0:
+    dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+    # Mysql配置
+    driverClassName: com.mysql.cj.jdbc.Driver
+    jdbcUrl: jdbc:mysql://localhost:3308/increment-backup?useUnicode=true&characterEncoding=UTF-8&rewriteBatchedStatements=true&allowMultiQueries=true&serverTimezone=Asia/Shanghai
+#    jdbcUrl: jdbc:mysql://127.0.0.1:3308/increment-backup?useUnicode=true&characterEncoding=UTF-8&rewriteBatchedStatements=true&allowMultiQueries=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: 12345678
+
+rules:
+  - !SHARDING
+    tables:
+      backup_file:
+        actualDataNodes: ds_0.backup_file_${0..15}
+        tableStrategy:
+          standard:
+            shardingColumn: backup_source_id
+            shardingAlgorithmName: backup_file_hash_mod
+      backup_file_history:
+        actualDataNodes: ds_0.backup_file_history_${0..15}
+        tableStrategy:
+          standard:
+            shardingColumn: backup_source_id
+            shardingAlgorithmName: backup_file_history_hash_mod
+    shardingAlgorithms:
+      backup_file_hash_mod:
+        type: HASH_MOD
+        props:
+          sharding-count: 16
+      backup_file_history_hash_mod:
+        type: HASH_MOD
+        props:
+          sharding-count: 16
+# 开启分表日志
+#props:
+#  sql-show: true

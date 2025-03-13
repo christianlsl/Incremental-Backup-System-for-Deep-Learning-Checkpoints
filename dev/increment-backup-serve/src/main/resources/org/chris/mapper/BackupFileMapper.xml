@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.chris.mapper.BackupFileMapper">
+
+<!--    <resultMap id="BaseResultMap" type="org.chris.entity.BackupFile">-->
+<!--        <id property="id" column="id" jdbcType="BIGINT"/>-->
+<!--        <result property="backupRootId" column="backup_root_id" jdbcType="BIGINT"/>-->
+<!--        <result property="filePath" column="file_path" jdbcType="VARCHAR"/>-->
+<!--        <result property="backupNum" column="backup_num" jdbcType="INTEGER"/>-->
+<!--        <result property="lastBackupTime" column="last_backup_time" jdbcType="TIMESTAMP"/>-->
+<!--    </resultMap>-->
+
+    <sql id="Base_Column_List">
+        id
+        ,backup_root_id,file_path,
+        backup_num,last_backup_time
+    </sql>
+
+    <update id="updateBackupNum">
+        update backup_file
+        set backup_num = backup_num + 1
+        where id = #{fileId}
+    </update>
+
+    <select id="selectSonFileIdListByFatherId" resultType="java.lang.Long">
+        select id
+        from backup_file
+        where father_id = #{fatherId}
+    </select>
+
+    <select id="page" resultType="org.chris.entity.BackupFile">
+        select f1.id,
+               f1.file_name,
+               f1.backup_source_id,
+               f1.backup_target_id,
+               f1.source_file_path,
+               f1.target_file_path,
+               f1.file_suffix,
+               f1.file_length,
+               f1.file_length_after_compress,
+               f1.is_compress,
+               f1.backup_num,
+               f1.file_type,
+               f1.is_contain_file,
+               f1.last_backup_time,
+               f1.create_time,
+               f1.update_time
+        from backup_file f1
+        where f1.id >= (select id
+                        from backup_file limit
+            #{request.offset}
+            , 1
+            ) limit 10;
+    </select>
+
+    <select id="pageBackupFile" resultType="org.chris.entity.BackupFile">
+        select id,
+               backup_source_id,
+               backup_target_id,
+               source_file_path,
+               target_file_path,
+               backup_num,
+               file_type,
+               last_backup_time,
+               file_name,
+               file_suffix,
+               file_length,
+               file_length_after_compress,
+               father_id,
+               is_compress,
+               is_contain_file,
+               create_time,
+               update_time
+        from backup_file
+        where (select id from backup_file order by id desc limit #{request.offset}
+            , 1) >= id
+            limit #{request.size}
+    </select>
+    <select id="selectID" resultType="java.lang.Long">
+        select id
+        from backup_file
+        order by id desc limit 3459100, 1
+    </select>
+    <select id="selectListByBiggerID" resultType="org.chris.entity.BackupFile">
+        select id,
+               backup_source_id,
+               backup_target_id,
+               source_file_path,
+               target_file_path,
+               backup_num,
+               file_type,
+               last_backup_time,
+               file_name,
+               file_suffix,
+               file_length,
+               file_length_after_compress,
+               father_id,
+               is_compress,
+               is_contain_file,
+               create_time,
+               update_time
+        from backup_file
+        where #{id} >= id order by id desc limit 10
+    </select>
+    <select id="getMaxId" resultType="java.lang.Long">
+        select max(id) from backup_file
+    </select>
+    <select id="selectListTest" resultType="org.chris.entity.BackupFile">
+        select f1.id,
+               f1.backup_source_id,
+               f1.backup_target_id,
+               f1.source_file_path,
+               f1.target_file_path,
+               f1.backup_num,
+               f1.file_type,
+               f1.last_backup_time,
+               f1.file_name,
+               f1.file_suffix,
+               f1.file_length,
+               f1.file_length_after_compress,
+               f1.father_id,
+               f1.is_compress,
+               f1.is_contain_file,
+               f1.create_time,
+               f1.update_time
+        from backup_file f1
+        where (select id
+               from backup_file
+               order by id desc
+            limit 700
+            , 1) >= id
+        order by f1.id desc
+            limit 10
+    </select>
+
+    <select id="selectIDByOffset" resultType="java.lang.Long">
+        select id
+        from backup_file
+        order by id desc limit #{offset}, 1
+    </select>
+</mapper>

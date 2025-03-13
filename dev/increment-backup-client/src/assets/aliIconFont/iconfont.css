@@ -1,0 +1,35 @@
+@font-face {
+  font-family: "iconfont"; /* Project id 4457997 */
+  src: url('iconfont.woff2?t=1709817305047') format('woff2'),
+       url('iconfont.woff?t=1709817305047') format('woff'),
+       url('iconfont.ttf?t=1709817305047') format('truetype');
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-qingli:before {
+  content: "\e666";
+}
+
+.icon-beifen:before {
+  content: "\e678";
+}
+
+.icon-beifen1:before {
+  content: "\e68e";
+}
+
+.icon-qingliclear:before {
+  content: "\e62a";
+}
+
+.icon-beifenshebei:before {
+  content: "\e681";
+}
+

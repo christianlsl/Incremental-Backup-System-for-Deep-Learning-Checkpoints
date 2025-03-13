@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.chris.mapper.BackupFileHistoryMapper">
+
+    <sql id="Base_Column_List">
+        id,backup_file_id,modify_time,
+        file_size,backup_start_time,backup_end_time,
+        backup_target_path,backup_target_root_id,md5,
+        backup_id
+    </sql>
+    <update id="updateBatch">
+        <foreach collection="buffer" item="item" index="index" separator=";">
+            UPDATE backup_file_history
+            SET backup_file_id=#{item.backupFileId}, backup_source_id=#{item.backupSourceId}, backup_source_file_path=#{item.backupSourceFilePath},
+            modify_time=#{item.modifyTime}, file_size=#{item.fileSize}, backup_target_file_path=#{item.backupTargetFilePath},
+            backup_target_root_id=#{item.backupTargetRootId}, md5=#{item.md5}, backup_task_id=#{item.backupTaskId}
+            WHERE id=#{item.id} and backup_source_id=#{item.backupSourceId}
+        </foreach>
+    </update>
+    <delete id="removeByFileIds">
+        DELETE FROM backup_file_history WHERE backup_file_id IN
+        <foreach collection="removeBackupFileIdList" item="fileId" separator="," open="(" close=")">
+            #{fileId}
+        </foreach>
+    </delete>
+    <select id="getLastBackupHistory" resultType="org.chris.entity.BackupFileHistory">
+        SELECT * FROM backup_file_history WHERE backup_file_id = #{ fileId }
+            ORDER BY id DESC LIMIT 1
+    </select>
+    <select id="listLastBackupHistoryByBackupFileIdList" resultType="org.chris.entity.BackupFileHistory">
+        SELECT id,md5,file_size,backup_file_id,modify_time
+        FROM backup_file_history
+        WHERE backup_file_id IN
+        <foreach collection="exitBackupFileIdList" item="fileId" separator="," open="(" close=")">
+            #{fileId}
+        </foreach>
+    </select>
+</mapper>

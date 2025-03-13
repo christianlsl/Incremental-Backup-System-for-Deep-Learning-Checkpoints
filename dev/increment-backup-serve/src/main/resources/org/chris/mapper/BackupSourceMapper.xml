@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.chris.mapper.BackupSourceMapper">
+
+    <resultMap id="BaseResultMap" type="org.chris.entity.BackupSource">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="rootPath" column="root_path" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,root_path
+    </sql>
+    <update id="updateBackupNum">
+        UPDATE backup_source SET backup_num = backup_num + 1 WHERE id = #{sourceId}
+    </update>
+</mapper>

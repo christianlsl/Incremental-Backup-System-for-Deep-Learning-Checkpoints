@@ -5,96 +5,64 @@
         数据源目录管理
       </div>
       <div style="display: flex;align-items: center">
-        <el-tooltip
-            class="box-item"
-            effect="dark"
-            content="删除无用的数据，如数据源中已经删除的数据，将其从备份目录中删除，并相应删除其备份记录"
-            placement="top"
-        >
-          <el-icon style="font-size:30px; margin-right: 7px;color:#ee5c5c;"
-                   class="iconfont icon-qingli" @click="clearBySourceId()">
+        <el-tooltip class="box-item" effect="dark" content="删除无用的数据，如数据源中已经删除的数据，将其从备份目录中删除，并相应删除其备份记录" placement="top">
+          <el-icon style="font-size:22px; margin-right: 8px;color:#333d52;">
+            <Delete @click="clearBySourceId()" />
           </el-icon>
         </el-tooltip>
-        <el-tooltip
-            class="box-item"
-            effect="dark"
-            content="为勾选的数据源执行备份"
-            placement="top"
-        >
-          <el-icon style="font-size:22px;  margin-right: 8px;color:#02418a;"
-                   class="iconfont icon-beifen1" @click="backupBySourceId()">
+        <el-tooltip class="box-item" effect="dark" content="为勾选的数据源执行备份" placement="top">
+          <el-icon style="font-size:22px;  margin-right: 8px;color:#333d52;">
+            <DocumentCopy @click="backupBySourceId()" />
           </el-icon>
         </el-tooltip>
-        <el-tooltip
-            class="box-item"
-            effect="dark"
-            content="增加数据源"
-            placement="top"
-        >
-          <el-icon style="font-size:22px;  margin-right: 8px;color:#0368c5;">
-            <CirclePlus @click="addBackupSourceDialog()"/>
+        <el-tooltip class="box-item" effect="dark" content="增加数据源" placement="top">
+          <el-icon style="font-size:22px;  margin-right: 8px;color:#e9ecf0;">
+            <CirclePlus @click="addBackupSourceDialog()" />
           </el-icon>
         </el-tooltip>
-        <el-tooltip
-            class="box-item"
-            effect="dark"
-            content="删除数据源"
-            placement="top"
-        >
-          <el-icon style="font-size:22px;  margin-right: 8px;color:#f54248;">
-            <Delete @click="removeByBackupSourceIds()"/>
+        <el-tooltip class="box-item" effect="dark" content="删除数据源" placement="top">
+          <el-icon style="font-size:22px;  margin-right: 8px;color:#e9ecf0;">
+            <Remove @click="removeByBackupSourceIds()" />
           </el-icon>
         </el-tooltip>
-        <el-tooltip
-            class="box-item"
-            effect="dark"
-            content="修改数据源"
-            placement="top"
-        >
-          <el-icon style="font-size:22px;  margin-right: 8px;color:#069a1e;">
-            <Edit @click="updateBackupSourceDialog()"/>
+        <el-tooltip class="box-item" effect="dark" content="修改数据源" placement="top">
+          <el-icon style="font-size:22px;  margin-right: 8px;color:#e9ecf0;">
+            <Edit @click="updateBackupSourceDialog()" />
           </el-icon>
         </el-tooltip>
-        <el-tooltip
-            class="box-item"
-            effect="dark"
-            content="条件查询"
-            placement="top"
-        >
-          <el-icon style="font-size:22px;  margin-right: 8px;color:#8a4f03;">
-            <Search @click="searchBackupSourceDialogVisible=true"/>
+        <el-tooltip class="box-item" effect="dark" content="条件查询" placement="top">
+          <el-icon style="font-size:22px;  margin-right: 8px;color:#e9ecf0;">
+            <Search @click="searchBackupSourceDialogVisible = true" />
           </el-icon>
 
         </el-tooltip>
       </div>
     </div>
     <div class="table">
-      <el-table :data="sourceList" @selection-change="handleBackupSourceSelectionChange" @select="changeSource"
-                border fit :header-cell-style="{ background: '#f7f8fa', color: '#606266' }">
-        <el-table-column type="selection" width="40" align="center"/>
+      <el-table :data="sourceList" @selection-change="handleBackupSourceSelectionChange" @select="changeSource" border
+        fit :header-cell-style="{ background: '#f7f8fa', color: '#606266' }" max-height=400>
+        <el-table-column type="selection" width="40" align="center" />
         <!--        <el-table-column prop="id" label="编号" width="100" resizable :show-overflow-tooltip="true"/>-->
         <el-table-column prop="backupName" label="数据源信息" min-width="700" resizable :show-overflow-tooltip="true">
           <template #default="scope">
             <div style="display: flex">
               <div>
                 <div>
-                  <el-tooltip :content="
-                            (scope.row.backupName != null && !('' === scope.row.backupName)) ?
-                            scope.row.backupName :
-                            '用户未设置数据源介绍'"
-                  >
+                  <el-tooltip :content="(scope.row.backupName != null && !('' === scope.row.backupName)) ?
+                    scope.row.backupName :
+                    '用户未设置数据源介绍'">
                     <span>
                       {{
                         truncateString((scope.row.backupName != null && !('' === scope.row.backupName)) ?
-                            scope.row.backupName :
-                            "用户未设置数据源介绍", 10)
+                          scope.row.backupName :
+                          "用户未设置数据源介绍", 10)
                       }}
                     </span>
                   </el-tooltip>
                 </div>
                 <div style="color: #a4a4a4;font-size: 12px;display: flex;align-items: center">
                   <div
-                      style="display:flex;justify-content: center;align-items: center;color:#888888;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
+                    style="display:flex;justify-content: center;align-items: center;color:#888888;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
                     id
                   </div>
                   <span style="margin-left: 3px">
@@ -105,8 +73,7 @@
 
               <div style="display: flex;align-items: center;margin-left: 20px">
                 <div>
-                  <el-tooltip :content=scope.row.rootPath
-                  >
+                  <el-tooltip :content=scope.row.rootPath>
                     <div style="color: #4783e5;display: flex;align-items: center">
                       {{ truncateString(scope.row.rootPath, 30) }}
 
@@ -114,14 +81,14 @@
                   </el-tooltip>
                   <div style="color: #a4a4a4;font-size: 12px;display: flex;align-items: center">
                     <div
-                        style="display:flex;justify-content: center;align-items: center;color:#888888;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
+                      style="display:flex;justify-content: center;align-items: center;color:#888888;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
                       备份方式
                     </div>
                     <span style="margin-left: 3px">
-                      <span v-if="scope.row.backupType==0" @click="seeFileMessage(scope.row.id)">
+                      <span v-if="scope.row.backupType == 0" @click="seeFileMessage(scope.row.id)">
                         数据全部备份到多个目标目录中
                       </span>
-                      <span v-if="scope.row.backupType==1" @click="seeFileMessage(scope.row.id)">
+                      <span v-if="scope.row.backupType == 1" @click="seeFileMessage(scope.row.id)">
                         数据分散备份到多个目标目录中
                       </span>
                     </span>
@@ -130,17 +97,17 @@
 
                 <el-tooltip content="复制数据源根目录路径">
                   <CopyDocument style="width: 1.3em; height: 1.3em;color:#4783e5;margin-left: 5px"
-                        @click="copyFilePath(scope.row.rootPath)"/>
+                    @click="copyFilePath(scope.row.rootPath)" />
                 </el-tooltip>
 
                 <el-tooltip content="查看数据源对应文件结构">
                   <Files style="width: 1.3em; height: 1.3em;color:#4783e5;margin-left: 5px"
-                         @click="seeFileMessage(scope.row.id)"/>
+                    @click="seeFileMessage(scope.row.id)" />
                 </el-tooltip>
 
                 <div style="font-size:12px;margin-left: 10px;text-align: center;">
                   <div
-                      style="display:flex;justify-content: center;align-items: center;color:#888888;font-size: 12px;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
+                    style="display:flex;justify-content: center;align-items: center;color:#888888;font-size: 12px;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
                     是否压缩
                   </div>
                   <div>
@@ -149,7 +116,7 @@
                 </div>
                 <div style="font-size:12px;margin-left: 10px;text-align: center;">
                   <div
-                      style="display:flex;justify-content: center;align-items: center;color:#888888;font-size: 12px;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
+                    style="display:flex;justify-content: center;align-items: center;color:#888888;font-size: 12px;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
                     备份次数
                   </div>
                   <div>
@@ -161,12 +128,12 @@
             </div>
           </template>
         </el-table-column>
-        
+
         <el-table-column prop="createTime" label="相关时间" width="180" resizable :show-overflow-tooltip="true">
           <template #default="scope">
             <div style="font-size: 12px;display: flex;align-items: center">
               <div
-                  style="display:flex;justify-content: center;align-items: center;color:#888888;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
+                style="display:flex;justify-content: center;align-items: center;color:#888888;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
                 创建
               </div>
               <span style="margin-left: 5px">
@@ -175,7 +142,7 @@
             </div>
             <div style="font-size: 12px;display: flex;align-items: center">
               <div
-                  style="display:flex;justify-content: center;align-items: center;color:#888888;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
+                style="display:flex;justify-content: center;align-items: center;color:#888888;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
                 修改
               </div>
               <span style="margin-left: 5px">
@@ -187,38 +154,42 @@
       </el-table>
       <div style="padding: 10px">
         <el-pagination background layout="total, sizes, prev, pager, next, jumper" :page-sizes="[10, 20, 30, 40]"
-                       :total=backupSourceTotal
-                       v-model:current-page="backupSourceCurrent"
-                       v-model:page-size="backupSourceSize"
-                       small="small"
-                       @size-change="handleBackupSourceSizeChange"
-                       @current-change="handleBackupSourceCurrentChange"/>
+          :total=backupSourceTotal v-model:current-page="backupSourceCurrent" v-model:page-size="backupSourceSize"
+          small="small" @size-change="handleBackupSourceSizeChange" @current-change="handleBackupSourceCurrentChange" />
       </div>
     </div>
     <!-- 添加或修改数据源 -->
-    <el-dialog
-        v-model="addOrUpdateBackupSourceDialogVisible"
-        :title=addOrUpdateBackupSourceTitle
-        width="30%"
-    >
+    <el-dialog v-model="addOrUpdateBackupSourceDialogVisible" :title=addOrUpdateBackupSourceTitle width="30%">
       <el-form :model="addOrUpdateBackupSourceForm">
-        <el-form-item label="数据源根目录" :label-width="110">
-          <el-input v-model="addOrUpdateBackupSourceForm.rootPath" autocomplete="off"/>
+        <el-form-item label="数据源类型" :label-width="110">
+          <el-radio-group v-model="addOrUpdateBackupSourceForm.isRemote" size="large">
+            <el-radio-button label="本地" value="0" />
+            <el-radio-button label="服务器" value="1" />
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="服务器地址" :label-width="110">
+          <el-select v-model="addOrUpdateBackupSourceForm.remoteServerId" placeholder="请选择服务器地址">
+            <el-option v-for="item in remoteServerList" :key="item.id" :label="item.connectionName" :value="item.id">
+              <span style="float: left">{{ item.connectionName }}</span>
+              <span style="
+          float: right;
+          color: var(--el-text-color-secondary);
+          font-size: 13px;  
+        ">
+                {{ item.host }}
+              </span>
+            </el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="根目录" :label-width="110">
+          <el-input v-model="addOrUpdateBackupSourceForm.rootPath" autocomplete="off" />
         </el-form-item>
         <el-form-item label="基 本 介 绍" :label-width="110">
-          <el-input v-model="addOrUpdateBackupSourceForm.backupName" autocomplete="off"/>
+          <el-input v-model="addOrUpdateBackupSourceForm.backupName" autocomplete="off" />
         </el-form-item>
         <el-form-item label="备 份 类 型" :label-width="110">
-          <el-select
-              v-model="addOrUpdateBackupSourceForm.backupType"
-              placeholder="请选择备份类型"
-          >
-            <el-option
-                v-for="item in backupTypeOptions"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-            />
+          <el-select v-model="addOrUpdateBackupSourceForm.backupType" placeholder="请选择备份类型">
+            <el-option v-for="item in backupTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="是 否 压 缩" :label-width="110">
@@ -229,50 +200,37 @@
 
       </el-form>
       <template #footer>
-          <span class="dialog-footer">
-            <el-button @click="addOrUpdateBackupSourceDialogVisible = false">取 消</el-button>
-            <el-button type="primary" @click="addOrUpdateBackupSource">
-              确 定
-            </el-button>
-          </span>
+        <span class="dialog-footer">
+          <el-button @click="addOrUpdateBackupSourceDialogVisible = false">取 消</el-button>
+          <el-button type="primary" @click="addOrUpdateBackupSource">
+            确 定
+          </el-button>
+        </span>
       </template>
     </el-dialog>
     <!-- 查询数据源 -->
-    <el-dialog
-        v-model="searchBackupSourceDialogVisible"
-        title="请输入要查询的字段，不需要查询的可以空着"
-        width="30%"
-    >
+    <el-dialog v-model="searchBackupSourceDialogVisible" title="请输入要查询的字段，不需要查询的可以空着" width="30%">
       <el-form :model="searchBackupSourceForm">
         <el-form-item label="数据源根目录" :label-width="110">
-          <el-input v-model="searchBackupSourceForm.rootPath" autocomplete="off"/>
+          <el-input v-model="searchBackupSourceForm.rootPath" autocomplete="off" />
         </el-form-item>
         <el-form-item label="基 本 介 绍" :label-width="110">
-          <el-input v-model="searchBackupSourceForm.backupName" autocomplete="off"/>
+          <el-input v-model="searchBackupSourceForm.backupName" autocomplete="off" />
         </el-form-item>
         <el-form-item label="备 份 类 型" :label-width="110">
-          <el-select
-              v-model="searchBackupSourceForm.backupType"
-              class="m-2"
-              placeholder="请选择备份类型"
-          >
-            <el-option
-                v-for="item in backupTypeOptions"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-            />
+          <el-select v-model="searchBackupSourceForm.backupType" class="m-2" placeholder="请选择备份类型">
+            <el-option v-for="item in backupTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
-          <span class="dialog-footer">
-            <el-button @click="searchBackupSourceDialogVisible = false">取 消</el-button>
-            <el-button @click="clearSearch()">清 空</el-button>
-            <el-button type="primary" @click="listBackupSource(true)">
-              查 询
-            </el-button>
-          </span>
+        <span class="dialog-footer">
+          <el-button @click="searchBackupSourceDialogVisible = false">取 消</el-button>
+          <el-button @click="clearSearch()">清 空</el-button>
+          <el-button type="primary" @click="listBackupSource(true)">
+            查 询
+          </el-button>
+        </span>
       </template>
     </el-dialog>
   </div>
@@ -281,7 +239,7 @@
 <script>
 
 import backupSourceApi from "../api/backupSourceApi.js";
-import {ElMessage} from "element-plus";
+import { ElMessage } from "element-plus";
 import backupApi from "../api/backupApi.js";
 
 const addOrUpdateBackupSourceFormConst = {
@@ -291,13 +249,18 @@ const addOrUpdateBackupSourceFormConst = {
 
 export default {
   components: {},
+  props: {
+    remoteServerList: Array
+  },
   data() {
     return {
       sourceList: [],
       // 增加或修改数据源
       addOrUpdateBackupSourceDialogVisible: false,
       addOrUpdateBackupSourceTitle: '',
-      addOrUpdateBackupSourceForm: {},
+      addOrUpdateBackupSourceForm: {
+        isRemote: 0,
+      },
       backupTypeOptions: [
         {
           value: 0,
@@ -332,7 +295,13 @@ export default {
     };
   },
   computed: {},
-  watch: {},
+  watch: {
+    remoteServerList: {
+      handler(newValue, oldValue) {
+        // console.log("remoteServerList父组件数据更新:" + JSON.stringify(newValue));
+      },
+    }
+  },
   methods: {
     /**
      * 分页查询数据源
@@ -394,32 +363,32 @@ export default {
      * 增加或修改数据源
      */
     addOrUpdateBackupSource() {
-        if (this.addOrUpdateBackupSourceForm.id) {
+      if (this.addOrUpdateBackupSourceForm.id) {
         backupSourceApi.update(this.addOrUpdateBackupSourceForm).then(res => {
-              this.addOrUpdateBackupSourceDialogVisible = false;
-              this.listBackupSource(false);
-              // 情况表单
-              this.addOrUpdateBackupSourceForm = {};
-              ElMessage({
-                message: "修改成功",
-                type: 'success',
-                duration: 2 * 1000
-              })
-            }
+          this.addOrUpdateBackupSourceDialogVisible = false;
+          this.listBackupSource(false);
+          // 情况表单
+          this.addOrUpdateBackupSourceForm = {};
+          ElMessage({
+            message: "修改成功",
+            type: 'success',
+            duration: 2 * 1000
+          })
+        }
         )
       } else {
         // console.log("this.addOrUpdateBackupSourceForm:" + JSON.stringify(this.addOrUpdateBackupSourceForm))
         backupSourceApi.save(this.addOrUpdateBackupSourceForm).then(res => {
-              this.addOrUpdateBackupSourceDialogVisible = false;
-              this.listBackupSource(false);
-              // 情况表单
-              this.addOrUpdateBackupSourceForm = {};
-              ElMessage({
-                message: "添加成功",
-                type: 'success',
-                duration: 2 * 1000
-              })
-            }
+          this.addOrUpdateBackupSourceDialogVisible = false;
+          this.listBackupSource(false);
+          // 情况表单
+          this.addOrUpdateBackupSourceForm = {};
+          ElMessage({
+            message: "添加成功",
+            type: 'success',
+            duration: 2 * 1000
+          })
+        }
         )
       }
     },
@@ -616,4 +585,3 @@ export default {
   background: rgba(255, 255, 255, 1);
 }
 </style>
-

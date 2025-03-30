@@ -27,12 +27,13 @@
 
       <div class="bodyDiv" v-if="activeIndex === '3'">
         <div class="table1Div">
-          <BackupSourceTable @changeSourceChange="changeSourceChange()"
+          <BackupSourceTable :remoteServerList="remoteServerList" @changeSourceChange="changeSourceChange()"
             @fileMessageSourceChange="fileMessageSourceChange()" ref="backupSourceTable"></BackupSourceTable>
         </div>
         <div style="width: 10px"></div>
         <div class="table1Div">
-          <BackupTargetTable :selectBackupSource="selectBackupSource"></BackupTargetTable>
+          <BackupTargetTable :remoteServerList="remoteServerList" :selectBackupSource="selectBackupSource">
+          </BackupTargetTable>
         </div>
         <div class="table1FooterDiv">
           <ClearProgressTable :task-list="clearTaskList" :truncate-string="truncateString" :format-time="formatTime"
@@ -71,7 +72,9 @@
 
       <!-- 系统参数设置 -->
       <el-dialog v-model="sysParamDialogVisible" title="" width="85%">
-        <SysParam @closeSysParamDialog="this.sysParamDialogVisible = false"></SysParam>
+        <SysParam ref="sysParamRef" @closeSysParamDialog="sysParamDialogVisible = false"
+          @serverListChange="handleServerListChange">
+        </SysParam>
       </el-dialog>
     </div>
     <AppFooter style="margin-top: 10px"></AppFooter>
@@ -94,7 +97,7 @@ import SysParam from "../components/SysParam.vue";
 import constant from "../constant.js";
 import timeDisplayUtil from "../utils/timeDisplayUtil.js";
 import storageUtil from "../utils/storageUtil.js";
-
+import remoteServerApi from "../api/remoteServerApi.js";
 export default {
   components: {
     FileMessageTree,
@@ -112,6 +115,10 @@ export default {
     return {
       // 数据源
       selectBackupSource: {},
+      //服务器列表
+      remoteServerList: [],
+      searchServerForm: {},
+      // 文件信息树
       fileMessageSourceId: "",
       // 备份任务列表
       backupTaskList: [],
@@ -140,6 +147,16 @@ export default {
       this.selectBackupSource = this.$refs.backupSourceTable.selectBackupSource;
     },
 
+    /**
+     * 服务器列表更新
+     */
+    handleServerListChange() {
+      this.searchServerForm.current = 1;
+      this.searchServerForm.size = 20;
+      remoteServerApi.list(this.searchServerForm).then(res => {
+        this.remoteServerList = res.data.records;
+      })
+    },
     /**
      * 查看指定数据源的文件结构
      */
@@ -380,10 +397,11 @@ export default {
   created() {
     this.headbeat();
     this.listProcessingTask();
+    this.handleServerListChange();
   },
   beforeMount() { },
   mounted() {
-    // mouseEffectsUtil.drawStar();
+
   },
   beforeUpdate() { },
   updated() { },

@@ -1,5 +1,3 @@
-参考项目 https://github.com/epcdiy/timemachineplus 的备份实现思路，结合本人需求进行开发，如果大家觉得项目有用，希望可以点个`Star`呀
-
 # 项目概述
 
 技术架构：SpringBoot、MySQL、SQLite、MybatisPlus、SharingSphere、Vue、Echarts(有时间再加)
@@ -140,10 +138,11 @@
 ## 后端项目
 - SpringBoot
 - MybatisPlus
-- SQLite、MySQL
+- MySQL
 - Java
-- Websocket（用来实现备份进度显示）
-- 压缩、解压工具
+- Websocket
+- GZip
+- PyTorch
 
 ### 前后端数据交互
 
@@ -262,21 +261,46 @@ clearBySourceId
 
 ### 备份源管理模块 SourceController
 
-#### /source/update 修改数据源
+- /source/update 修改数据源
+- /source/save 新增数据源
+- /source/removeByIds 删除数据源list
+- /source/list 分页查询数据源
 
-#### /source/save 新增数据源
+### 备份目标管理模块 TargetController
 
-#### /source/removeByIds 删除数据源list
+- /target/removeByIds 批量删除备份目标信息
+- /target/getById/{id} 根据id获取备份目标信息
+- /target/update 修改备份目标信息
+- /target/list 查询备份目标信息
+- /target/save 增加备份目标信息
 
-#### /source/list 分页查询数据源
+### 备份任务管理模块 TaskController
 
-### 文件管理模块 FileController
++ /task/list 查询备份任务
++ /task/removeByIds 批量删除备份任务
 
-#### /file/listChildrenBySourceIdAndFatherId 根据数据源ID和父ID查询出所有file数据
+### 备份文件记录管理模块 FileHistoryController
 
++ /fileHistory/list 查询备份记录
 
++ /fileHistory/removeByIds 批量删除备份记录
 
+### 文件管理模块 FileController 
 
+- /file/listChildrenBySourceIdAndFatherId 根据数据源ID和父ID查询出所有file数据
+
++ /file/list 查询备份文件
++ /file/removeByIds 批量删除备份文件
+
+### 忽略参数管理模块 sysPramController
+
++ /sysPram/updateIgnore 更新忽略文件/文件夹信息
++ /sysParam/getByParamName/{paramName} 根据参数名获取忽略文件数据
+
+### 压缩管理模块 CompressController
+
++ /compress/unCompress/{fileMessageId} 解压文件
++ /compress/downloadUnCompressFile/{fileMessageId} 下载解压后的文件
 
 ## 前端项目
 - Vue
@@ -319,7 +343,9 @@ clearBySourceId
 ```
 字段：
 - rootPath：源数据根目录
-- backupName：备份任务名称
+- isRemote:是否在服务器
+- remoteServerId：服务器地址
+- backupName：备份源名称
 - backupType：备份类型（0集中/1分散）
 - isCompress：是否压缩文件（0否/1是）
 ```
@@ -329,6 +355,8 @@ clearBySourceId
 ```
 字段：
 - backupSourceId：关联的备份源ID
+- isRemote:是否在服务器
+- remoteServerId：服务器地址
 - targetRootPath：目标存储路径
 ```
 作用：定义备份的目标位置，一个数据源可以有多个备份目标

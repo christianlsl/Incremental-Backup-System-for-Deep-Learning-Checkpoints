@@ -7,153 +7,94 @@
       <div>
         <!--                <CirclePlus style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#0368c5;"-->
         <!--                            @click="addBackupTaskDialog()"/>-->
-        <Delete style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#f54248"
-                @click="removeByBackupTaskIds"/>
+        <Delete style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#e9ecf0" @click="removeByBackupTaskIds" />
         <!--                <Edit style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#069a1e"-->
         <!--                      @click="updateBackupTaskDialog()"/>-->
-        <Search style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#8a4f03"
-                @click="searchBackupTaskDialogVisible=true"/>
+        <Search style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#e9ecf0"
+          @click="searchBackupTaskDialogVisible = true" />
       </div>
     </div>
     <div class="table">
       <el-table :data="taskList" @selection-change="handleBackupTaskSelectionChange" @select="changeTask" border>
-        <el-table-column type="selection" width="55"/>
-        <el-table-column prop="id" label="编号" width="100" resizable :show-overflow-tooltip="true"/>
-        <el-table-column prop="backupSourceRoot" label="备份数据源根目录" width="200" resizable
-                         :show-overflow-tooltip="true"/>
-        <el-table-column prop="backupTargetRoot" label="备份目标根目录" width="200" resizable
-                         :show-overflow-tooltip="true"/>
-        <el-table-column prop="backupProgress" label="文件数量备份进度" width="200"
-                         resizable:show-overflow-tooltip="true">
+        <el-table-column type="selection" width="55" />
+        <el-table-column prop="id" label="编号" width="100" resizable :show-overflow-tooltip="true" />
+        <el-table-column prop="backupSourceRoot" label="备份数据源根目录" width="200" resizable :show-overflow-tooltip="true" />
+        <el-table-column prop="backupTargetRoot" label="备份目标根目录" width="200" resizable :show-overflow-tooltip="true" />
+        <el-table-column prop="backupProgress" label="文件数量备份进度" width="200" resizable:show-overflow-tooltip="true">
           <template #default="scope">
             <!-- 进度条 -->
-            <el-progress
-                :percentage="scope.row.backupNumProgress"
-                :stroke-width="15"
-                :status="scope.row.backupStatus==2?'success':null"
-                striped
-                :striped-flow="scope.row.backupStatus==1?true:false"
-                :duration="10"
-            />
+            <el-progress :percentage="scope.row.backupNumProgress" :stroke-width="15"
+              :status="scope.row.backupStatus == 2 ? 'success' : null" striped
+              :striped-flow="scope.row.backupStatus == 1 ? true : false" :duration="10" />
           </template>
         </el-table-column>
-        <el-table-column prop="backupProgress" label="文件大小备份进度" width="200"
-                         resizable:show-overflow-tooltip="true">
+        <el-table-column prop="backupProgress" label="文件大小备份进度" width="200" resizable:show-overflow-tooltip="true">
           <template #default="scope">
             <!-- 进度条 -->
-            <el-progress
-                :percentage="scope.row.backupSizeProgress"
-                :stroke-width="15"
-                :status="scope.row.backupStatus==2?'success':null"
-                striped
-                :striped-flow="scope.row.backupStatus==1?true:false"
-                :duration="10"
-            />
+            <el-progress :percentage="scope.row.backupSizeProgress" :stroke-width="15"
+              :status="scope.row.backupStatus == 2 ? 'success' : null" striped
+              :striped-flow="scope.row.backupStatus == 1 ? true : false" :duration="10" />
           </template>
         </el-table-column>
         <el-table-column prop="backupStatus" label="状态" width="100" resizable :show-overflow-tooltip="true">
           <template #default="scope">
-            <el-tag class="ml-2" v-if="scope.row.backupStatus==0">刚创建</el-tag>
-            <el-tag class="ml-2" type="warning" v-if="scope.row.backupStatus==1">进行中</el-tag>
-            <el-tag class="ml-2" type="success" v-if="scope.row.backupStatus==2">完 成</el-tag>
-            <el-tag class="ml-2" type="danger" v-if="scope.row.backupStatus==3">失 败</el-tag>
-            <el-tag class="ml-2" type="info" v-if="scope.row.backupStatus==4">暂 停</el-tag>
+            <el-tag class="ml-2" v-if="scope.row.backupStatus == 0">刚创建</el-tag>
+            <el-tag class="ml-2" type="warning" v-if="scope.row.backupStatus == 1">进行中</el-tag>
+            <el-tag class="ml-2" type="success" v-if="scope.row.backupStatus == 2">完 成</el-tag>
+            <el-tag class="ml-2" type="danger" v-if="scope.row.backupStatus == 3">失 败</el-tag>
+            <el-tag class="ml-2" type="info" v-if="scope.row.backupStatus == 4">暂 停</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="totalFileNum" label="已备份文件数 / 总文件数" width="200" resizable
-                         :show-overflow-tooltip="true">
+        <el-table-column prop="totalFileNum" label="已备份文件数 / 总文件数" width="200" resizable :show-overflow-tooltip="true">
           <template #default="scope">
             <span>{{ scope.row.finishFileNum }} / {{ scope.row.totalFileNum }}</span>
           </template>
         </el-table-column>
         ß
-        <el-table-column prop="totalByteNum" label="已备份字节数 / 总字节数" width="300" resizable
-                         :show-overflow-tooltip="true">
+        <el-table-column prop="totalByteNum" label="已备份字节数 / 总字节数" width="300" resizable :show-overflow-tooltip="true">
           <template #default="scope">
             <span>{{ formatBytes(scope.row.finishByteNum) }} / {{ formatBytes(scope.row.totalByteNum) }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="backupTime" label="备份时间" width="180" resizable
-                         :show-overflow-tooltip="true">
+        <el-table-column prop="backupTime" label="备份时间" width="180" resizable :show-overflow-tooltip="true">
           <template #default="scope">
-            <span>{{formatTime(scope.row.backupTime)}}</span>
+            <span>{{ formatTime(scope.row.backupTime) }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="180" resizable :show-overflow-tooltip="true"
-                         :formatter="formatDate"/>
+          :formatter="formatDate" />
         <el-table-column prop="updateTime" label="修改时间" width="180" resizable :show-overflow-tooltip="true"
-                         :formatter="formatDate"/>
+          :formatter="formatDate" />
       </el-table>
       <div style="padding: 10px">
-        <el-pagination background layout="total, sizes, prev, pager, next, jumper"
-                       :page-sizes="[10, 20, 30, 40]"
-                       :total=backupTaskTotal
-                       v-model:current-page="backupTaskCurrent"
-                       v-model:page-size="backupTaskSize"
-                       small="small"
-                       @size-change="handleBackTaskSizeChange"
-                       @current-change="handleBackTaskCurrentChange"/>
+        <el-pagination background layout="total, sizes, prev, pager, next, jumper" :page-sizes="[10, 20, 30, 40]"
+          :total=backupTaskTotal v-model:current-page="backupTaskCurrent" v-model:page-size="backupTaskSize"
+          small="small" @size-change="handleBackTaskSizeChange" @current-change="handleBackTaskCurrentChange" />
       </div>
     </div>
-    <!-- 添加或修改数据源 -->
-    <el-dialog
-        v-model="addOrUpdateBackupTaskDialogVisible"
-        :title=addOrUpdateBackupTaskTitle
-        width="30%"
-    >
-      <el-form :model="addOrUpdateBackupTaskForm">
-        <el-form-item label="数据源根目录" :label-width="110">
-          <el-input v-model="addOrUpdateBackupTaskForm.rootPath" autocomplete="off"/>
-        </el-form-item>
-        <el-form-item label="基 本 介 绍" :label-width="110">
-          <el-input v-model="addOrUpdateBackupTaskForm.backupName" autocomplete="off"/>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-          <span class="dialog-footer">
-            <el-button @click="addOrUpdateBackupTaskDialogVisible = false">取 消</el-button>
-            <el-button type="primary" @click="addOrUpdateBackupTask">
-              确 定
-            </el-button>
-          </span>
-      </template>
-    </el-dialog>
     <!-- 查询数据源 -->
-    <el-dialog
-        v-model="searchBackupTaskDialogVisible"
-        title="请输入要查询的字段，不需要查询的可以空着"
-        width="30%"
-    >
+    <el-dialog v-model="searchBackupTaskDialogVisible" title="请输入要查询的字段，不需要查询的可以空着" width="30%">
       <el-form :model="searchBackupTaskForm">
         <el-form-item label="数据源根目录" :label-width="110">
-          <el-input v-model="searchBackupTaskForm.backupSourceRoot" autocomplete="off"/>
+          <el-input v-model="searchBackupTaskForm.backupSourceRoot" autocomplete="off" />
         </el-form-item>
         <el-form-item label="备份目标目录" :label-width="110">
-          <el-input v-model="searchBackupTaskForm.backupTargetRoot" autocomplete="off"/>
+          <el-input v-model="searchBackupTaskForm.backupTargetRoot" autocomplete="off" />
         </el-form-item>
         <el-form-item label="任 务 状 态" :label-width="110">
-          <el-select
-              v-model="searchBackupTaskForm.backupStatus"
-              class="m-2"
-              placeholder="请选择任务状态"
-          >
-            <el-option
-                v-for="item in backupStatusOptions"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-            />
+          <el-select v-model="searchBackupTaskForm.backupStatus" class="m-2" placeholder="请选择任务状态">
+            <el-option v-for="item in backupStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
-          <span class="dialog-footer">
-            <el-button @click="searchBackupTaskDialogVisible = false">取 消</el-button>
-             <el-button @click="clearSearch()">清 空</el-button>
-            <el-button type="primary" @click="listBackupTask(true)">
-              查 询
-            </el-button>
-          </span>
+        <span class="dialog-footer">
+          <el-button @click="searchBackupTaskDialogVisible = false">取 消</el-button>
+          <el-button @click="clearSearch()">清 空</el-button>
+          <el-button type="primary" @click="listBackupTask(true)">
+            查 询
+          </el-button>
+        </span>
       </template>
     </el-dialog>
   </div>
@@ -163,7 +104,7 @@
 
 import backupTaskApi from "../api/backupTaskApi.js";
 import backupTargetApi from "../api/backupTargetApi.js";
-import {ElMessage} from "element-plus";
+import { ElMessage } from "element-plus";
 import backupApi from "../api/backupApi.js";
 import timeDisplayUtil from "../utils/timeDisplayUtil.js";
 import storageUtil from "../utils/storageUtil.js";
@@ -173,8 +114,6 @@ export default {
   data() {
     return {
       taskList: [],
-      // 增加或修改数据源
-      addOrUpdateBackupTaskDialogVisible: false,
       addOrUpdateBackupTaskTitle: '',
       addOrUpdateBackupTaskForm: {},
       // 查询数据源
@@ -238,67 +177,6 @@ export default {
       this.searchBackupTaskForm = {};
       this.listBackupTask(true);
     },
-    addBackupTaskDialog() {
-      this.addOrUpdateBackupTaskTitle = "增加数据源";
-      this.addOrUpdateBackupTaskDialogVisible = true;
-      this.addOrUpdateBackupTaskForm = {};
-    },
-    updateBackupTaskDialog() {
-      if (this.selectBackupTaskIdArr.length == 1) {
-        this.addOrUpdateBackupTaskTitle = "修改数据源";
-        this.addOrUpdateBackupTaskDialogVisible = true;
-        backupTaskApi.getById(this.selectBackupTaskIdArr[0]).then(res => {
-          // console.log("根据id查询数据源：" + JSON.stringify(res));
-          this.addOrUpdateBackupTaskForm = res.data;
-        })
-      } else if (this.selectBackupTaskIdArr.length > 1) {
-        ElMessage({
-          message: "所选中的数据源数据超过一个，无法修改",
-          type: 'error',
-          duration: 2 * 1000
-        })
-      } else {
-        ElMessage({
-          message: "没有选中数据，无法修改",
-          type: 'error',
-          duration: 2 * 1000
-        })
-      }
-    },
-    /**
-     * 增加或修改数据源
-     */
-    addOrUpdateBackupTask() {
-      if (this.addOrUpdateBackupTaskForm.id) {
-        backupTaskApi.update(this.addOrUpdateBackupTaskForm).then(res => {
-              this.addOrUpdateBackupTaskDialogVisible = false;
-              this.listBackupTask(false);
-              // 情况表单
-              this.addOrUpdateBackupTaskForm = {};
-              ElMessage({
-                message: "修改成功",
-                type: 'success',
-                duration: 2 * 1000
-              })
-            }
-        )
-      } else {
-        // console.log("this.addOrUpdateBackupTaskForm:" + JSON.stringify(this.addOrUpdateBackupTaskForm))
-        backupTaskApi.save(this.addOrUpdateBackupTaskForm).then(res => {
-              this.addOrUpdateBackupTaskDialogVisible = false;
-              this.listBackupTask(false);
-              // 情况表单
-              this.addOrUpdateBackupTaskForm = {};
-
-              ElMessage({
-                message: "添加成功",
-                type: 'success',
-                duration: 2 * 1000
-              })
-            }
-        )
-      }
-    },
     /**
      * 选中的数据源发生变化
      * @param val
@@ -360,7 +238,7 @@ export default {
      * 格式化时间
      * @param time
      */
-    formatTime(time){
+    formatTime(time) {
       return timeDisplayUtil.formatTime(time)
     },
 
@@ -409,7 +287,7 @@ export default {
 
 <style scoped lang="scss">
 .tableTitle {
-  background: rgba(203, 223, 245, 0.8);
+  background: #589A8D;
   font-size: 18px;
   font-weight: bold;
   margin-bottom: 5px;
@@ -423,4 +301,3 @@ export default {
   background: rgba(255, 255, 255, 1);
 }
 </style>
-

@@ -5,62 +5,40 @@
         数据备份目标目录管理
       </div>
       <div>
-        <el-tooltip
-            class="box-item"
-            effect="dark"
-            content="增加备份目标目录"
-            placement="top"
-        >
-          <CirclePlus style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#0368c5;"
-                      @click="addBackupTargetDialog()"/>
+        <el-tooltip class="box-item" effect="dark" content="增加备份目标目录" placement="top">
+          <CirclePlus style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#e9ecf0;"
+            @click="addBackupTargetDialog()" />
         </el-tooltip>
-        <el-tooltip
-            class="box-item"
-            effect="dark"
-            content="删除备份目标目录"
-            placement="top"
-        >
-          <Delete style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#f54248"
-                  @click="removeByBackupTargetIds"/>
+        <el-tooltip class="box-item" effect="dark" content="删除备份目标目录" placement="top">
+          <Remove style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#e9ecf0"
+            @click="removeByBackupTargetIds" />
         </el-tooltip>
-        <el-tooltip
-            class="box-item"
-            effect="dark"
-            content="修改备份目标目录"
-            placement="top"
-        >
-          <Edit style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#069a1e"
-                @click="updateBackupTargetDialog()"/>
+        <el-tooltip class="box-item" effect="dark" content="修改备份目标目录" placement="top">
+          <Edit style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#e9ecf0"
+            @click="updateBackupTargetDialog()" />
         </el-tooltip>
-        <el-tooltip
-            class="box-item"
-            effect="dark"
-            content="条件查询"
-            placement="top"
-        >
-          <Search style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#8a4f03"
-                  @click="searchBackupTargetDialogVisible=true"/>
+        <el-tooltip class="box-item" effect="dark" content="条件查询" placement="top">
+          <Search style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#e9ecf0"
+            @click="searchBackupTargetDialogVisible = true" />
         </el-tooltip>
       </div>
     </div>
     <div class="table">
       <el-table :data="backupTargetList" @selection-change="handleBackupTargetSelectionChange" border
-                :header-cell-style="{ background: '#f7f8fa', color: '#606266' }">
-        <el-table-column type="selection" width="40" align="center"/>
-        <el-table-column prop="targetRootPath" label="目标目录信息" width="auto" resizable
-                         :show-overflow-tooltip="true">
+        :header-cell-style="{ background: '#f7f8fa', color: '#606266' }" max-height=400>
+        <el-table-column type="selection" width="40" align="center" />
+        <el-table-column prop="targetRootPath" label="目标目录信息" width="auto" resizable :show-overflow-tooltip="true">
           <template #default="scope">
             <div style="display: flex;align-items: center;">
               <div>
-                <el-tooltip :content=scope.row.targetRootPath
-                >
+                <el-tooltip :content=scope.row.targetRootPath>
                   <div style="color: #4783e5;display: flex;align-items: center">
                     {{ truncateString(scope.row.targetRootPath, 50) }}
                   </div>
                 </el-tooltip>
                 <div style="color: #a4a4a4;font-size: 12px;display: flex;align-items: center">
                   <div
-                      style="display:flex;justify-content: center;align-items: center;color:#888888;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
+                    style="display:flex;justify-content: center;align-items: center;color:#888888;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
                     id
                   </div>
                   <span style="margin-left: 3px">
@@ -71,7 +49,7 @@
 
               <el-tooltip content="复制备份目标目录路径">
                 <CopyDocument style="width: 1.3em; height: 1.3em;color:#4783e5;margin-left: 5px"
-                      @click="copyFilePath(scope.row.targetRootPath)"/>
+                  @click="copyFilePath(scope.row.targetRootPath)" />
               </el-tooltip>
 
             </div>
@@ -81,7 +59,7 @@
           <template #default="scope">
             <div style="font-size: 12px;display: flex;align-items: center">
               <div
-                  style="display:flex;justify-content: center;align-items: center;color:#888888;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
+                style="display:flex;justify-content: center;align-items: center;color:#888888;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
                 创建
               </div>
               <span style="margin-left: 5px">
@@ -90,7 +68,7 @@
             </div>
             <div style="font-size: 12px;display: flex;align-items: center">
               <div
-                  style="display:flex;justify-content: center;align-items: center;color:#888888;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
+                style="display:flex;justify-content: center;align-items: center;color:#888888;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
                 修改
               </div>
               <span style="margin-left: 5px">
@@ -102,55 +80,43 @@
       </el-table>
       <div style="padding: 10px">
         <el-pagination background layout="total, sizes, prev, pager, next, jumper" :page-sizes="[10, 20, 30, 40]"
-                       :total=backupTargetTotal
-                       v-model:current-page="backupTargetCurrent"
-                       v-model:page-size="backupTargetSize"
-                       small="small"
-                       @size-change="handleBackupTargetSizeChange"
-                       @current-change="handleBackupTargetCurrentChange"/>
+          :total=backupTargetTotal v-model:current-page="backupTargetCurrent" v-model:page-size="backupTargetSize"
+          small="small" @size-change="handleBackupTargetSizeChange" @current-change="handleBackupTargetCurrentChange" />
       </div>
     </div>
     <!-- 添加或修改备份目标目录 -->
-    <el-dialog
-        v-model="addOrUpdateBackupTargetDialogVisible"
-        :title=addOrUpdateBackupTargetTitle
-        width="30%"
-    >
+    <el-dialog v-model="addOrUpdateBackupTargetDialogVisible" :title=addOrUpdateBackupTargetTitle width="30%">
       <el-form :model="addOrUpdateBackupTargetForm">
         <el-form-item label="数据源根目录" :label-width="110">
-          <el-input v-model="addOrUpdateBackupTargetForm.rootPath" autocomplete="off" disabled/>
+          <el-input v-model="addOrUpdateBackupTargetForm.rootPath" autocomplete="off" disabled />
         </el-form-item>
         <el-form-item label="目标目录路径" :label-width="110">
-          <el-input v-model="addOrUpdateBackupTargetForm.targetRootPath" autocomplete="off"/>
+          <el-input v-model="addOrUpdateBackupTargetForm.targetRootPath" autocomplete="off" />
         </el-form-item>
       </el-form>
       <template #footer>
-          <span class="dialog-footer">
-            <el-button @click="addOrUpdateBackupTargetDialogVisible = false">取 消</el-button>
-            <el-button type="primary" @click="addOrUpdateBackupTarget">
-              确 定
-            </el-button>
-          </span>
+        <span class="dialog-footer">
+          <el-button @click="addOrUpdateBackupTargetDialogVisible = false">取 消</el-button>
+          <el-button type="primary" @click="addOrUpdateBackupTarget">
+            确 定
+          </el-button>
+        </span>
       </template>
     </el-dialog>
     <!-- 查询备份目标目录 -->
-    <el-dialog
-        v-model="searchBackupTargetDialogVisible"
-        title="请输入要查询的字段，不需要查询的可以空着"
-        width="30%"
-    >
+    <el-dialog v-model="searchBackupTargetDialogVisible" title="请输入要查询的字段，不需要查询的可以空着" width="30%">
       <el-form :model="searchBackupTargetForm">
         <el-form-item label="目标目录路径" :label-width="110">
-          <el-input v-model="searchBackupTargetForm.targetRootPath" autocomplete="off"/>
+          <el-input v-model="searchBackupTargetForm.targetRootPath" autocomplete="off" />
         </el-form-item>
       </el-form>
       <template #footer>
-          <span class="dialog-footer">
-            <el-button @click="searchBackupTargetDialogVisible = false">取 消</el-button>
-            <el-button type="primary" @click="listBackupTarget(true)">
-              查 询
-            </el-button>
-          </span>
+        <span class="dialog-footer">
+          <el-button @click="searchBackupTargetDialogVisible = false">取 消</el-button>
+          <el-button type="primary" @click="listBackupTarget(true)">
+            查 询
+          </el-button>
+        </span>
       </template>
     </el-dialog>
   </div>
@@ -159,12 +125,13 @@
 <script>
 
 import backupTargetApi from "../api/backupTargetApi.js";
-import {ElMessage} from "element-plus";
+import { ElMessage } from "element-plus";
 
 export default {
   components: {},
   props: {
     selectBackupSource: Object,
+    remoteServerList: Array
   },
   data() {
     return {
@@ -190,8 +157,13 @@ export default {
   watch: {
     selectBackupSource: {
       handler(newValue, oldValue) {
-        // // console.log("父组件数据更新")
+        // console.log("父组件数据更新")
         this.listBackupTarget(false);
+      },
+    },
+    remoteServerList: {
+      handler(newValue, oldValue) {
+        // console.log("父组件数据更新")
       },
     }
   },
@@ -269,30 +241,30 @@ export default {
     addOrUpdateBackupTarget() {
       if (this.addOrUpdateBackupTargetForm.id) {
         backupTargetApi.update(this.addOrUpdateBackupTargetForm).then(res => {
-              this.addOrUpdateBackupTargetDialogVisible = false;
-              this.listBackupTarget(false);
-              // 情况表单
-              this.addOrUpdateBackupTargetForm = {};
-              ElMessage({
-                message: "修改成功",
-                type: 'success',
-                duration: 2 * 1000
-              })
-            }
+          this.addOrUpdateBackupTargetDialogVisible = false;
+          this.listBackupTarget(false);
+          // 情况表单
+          this.addOrUpdateBackupTargetForm = {};
+          ElMessage({
+            message: "修改成功",
+            type: 'success',
+            duration: 2 * 1000
+          })
+        }
         )
       } else {
         backupTargetApi.save(this.addOrUpdateBackupTargetForm).then(res => {
-              this.addOrUpdateBackupTargetDialogVisible = false;
-              this.listBackupTarget(false);
-              // 情况表单
-              this.addOrUpdateBackupTargetForm = {};
+          this.addOrUpdateBackupTargetDialogVisible = false;
+          this.listBackupTarget(false);
+          // 情况表单
+          this.addOrUpdateBackupTargetForm = {};
 
-              ElMessage({
-                message: "添加成功",
-                type: 'success',
-                duration: 2 * 1000
-              })
-            }
+          ElMessage({
+            message: "添加成功",
+            type: 'success',
+            duration: 2 * 1000
+          })
+        }
         )
       }
     },
@@ -421,4 +393,3 @@ export default {
   background: rgba(255, 255, 255, 1);
 }
 </style>
-

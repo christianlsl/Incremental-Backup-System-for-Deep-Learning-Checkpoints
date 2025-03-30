@@ -22,7 +22,12 @@ public class BackupTarget extends BaseEntity implements Serializable {
      */
     @JsonSerialize(using = ToStringSerializer.class)
     private Long backupSourceId;
+    /**
+     * false:不在服务器 true：在服务器
+     */
+    private Boolean isRemote;
 
+    private long remoteServerId;
     /**
      * 目标备份目录
      */

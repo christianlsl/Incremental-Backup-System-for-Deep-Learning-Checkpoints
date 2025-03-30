@@ -20,7 +20,12 @@ public class BackupSource extends BaseEntity implements Serializable {
      * 根目录
      */
     private String rootPath;
+    /**
+     * false:不在服务器 true：在服务器
+     */
+    private Boolean isRemote;
 
+    private long remoteServerId;
     /**
      * 备份名称，可以总结一下是备份什么的
      */
@@ -43,4 +48,5 @@ public class BackupSource extends BaseEntity implements Serializable {
 
     @TableField(exist = false)
     private static final long serialVersionUID = 1L;
+
 }

@@ -10,6 +10,10 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 public interface BackupSourceMapper extends BaseMapper<BackupSource> {
 
     void updateBackupNum(@Param("sourceId") Long sourceId);
+
+    String getRootPathById(@Param("sourceId") Long sourceId);
+
+    boolean getIsRemoteById(@Param("sourceId") Long sourceId);
 }
 
 

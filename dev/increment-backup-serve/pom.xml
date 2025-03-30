@@ -122,6 +122,17 @@
             <artifactId>snakeyaml</artifactId>
             <version>1.33</version>
         </dependency>
+        <dependency>
+            <groupId>com.jcraft</groupId>
+            <artifactId>jsch</artifactId>
+            <version>0.1.55</version>
+        </dependency>
+        <dependency>
+            <groupId>org.mindrot</groupId>
+            <artifactId>jbcrypt</artifactId>
+            <version>0.4</version>
+        </dependency>
+
         <!-- 多数据库配置 -->
         <!--        <dependency>-->
         <!--            <groupId>com.baomidou</groupId>-->
@@ -129,11 +140,7 @@
         <!--            <version>3.4.0</version>-->
         <!--        </dependency>-->
         <!-- 本地缓存caffeine -->
-<!--        <dependency>-->
-<!--            <groupId>com.github.ben-manes.caffeine</groupId>-->
-<!--            <artifactId>caffeine</artifactId>-->
-<!--            <version>3.1.6</version>-->
-<!--        </dependency>-->
+
     </dependencies>
 
     <build>

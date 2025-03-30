@@ -1,5 +1,6 @@
 package org.chris.mapper;
 
+import org.apache.ibatis.annotations.Param;
 import org.chris.entity.BackupTarget;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
@@ -8,6 +9,9 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 */
 public interface BackupTargetMapper extends BaseMapper<BackupTarget> {
 
+    String getRootPathById(@Param("targetId") Long targetId);
+
+    boolean getIsRemoteById(@Param("targetId") Long targetId);
 }
 
 

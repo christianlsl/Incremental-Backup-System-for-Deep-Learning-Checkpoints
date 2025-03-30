@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.chris.mapper.RemoteServerMapper">
+    <select id="selectIDByOffset" resultType="java.lang.Long">
+        select id
+        from remote_server
+        order by id desc limit #{offset}, 1
+    </select>
+    <select id="selectNameByID" resultType="java.lang.String">
+        select connection_name
+        from remote_server
+        where id = #{id}
+    </select>
+</mapper>

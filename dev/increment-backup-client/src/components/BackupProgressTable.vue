@@ -1,6 +1,6 @@
 <template>
   <div class="tableTitle">备份进度列表</div>
-  <el-table :data="taskList" border>
+  <el-table :data="taskList" border max-height=190>
     <el-table-column prop="backupSourceRoot" label="备份信息" width="1200" align="center" :show-overflow-tooltip="true">
       <template #default="scope">
         <div style="display: flex">

@@ -18,6 +18,7 @@ import org.chris.entity.BackupSource;
 import org.chris.entity.ClearStatistic;
 import org.chris.entity.ClearTask;
 import org.chris.entity.request.BackupFileRequest;
+import org.chris.mapper.RemoteServerMapper;
 import org.chris.service.BackupFileHistoryService;
 import org.chris.service.BackupFileService;
 import org.chris.service.BackupSourceService;
@@ -52,7 +53,8 @@ public class ClearServiceImpl implements ClearService {
     private SnowFlakeUtil snowFlakeUtil;
     @Autowired
     private DataSource dataSource;
-
+    @Autowired
+    private RemoteServerMapper remoteServerMapper;
     /**
      * 检查数据，删除 无效备份信息 和 已备份文件
      * 无效:已备份文件和原文件对应不上(原文件被删除了)
@@ -80,7 +82,13 @@ public class ClearServiceImpl implements ClearService {
         if (source == null) {
             throw new ClientException("所需要清理的数据源不存在");
         }
-        clearTask.setClearSourceRoot(source.getRootPath());
+        String sourceRootPath = null;
+        if(source.getIsRemote()){
+            sourceRootPath=remoteServerMapper.selectNameByID(source.getRemoteServerId())+": "+source.getRootPath();
+        }else {
+            sourceRootPath=source.getRootPath();
+        }
+        clearTask.setClearSourceRoot(sourceRootPath);
 
         // 存储要删除的文件
         List<Long> removeBackupFileIdList = new ArrayList<>();
@@ -235,10 +243,16 @@ public class ClearServiceImpl implements ClearService {
         long second = System.currentTimeMillis() / 1000;
         long curSecond;
 
+        String sourceRootPath = null;
+        if(source.getIsRemote()){
+            sourceRootPath=remoteServerMapper.selectNameByID(source.getRemoteServerId())+": "+source.getRootPath();
+        }else {
+            sourceRootPath=source.getRootPath();
+        }
         // 发送消息通知前端 清理正式开始
         ClearTask clearTask = ClearTask.builder()
                 .id(snowFlakeUtil.nextId())
-                .clearSourceRoot(source.getRootPath())
+                .clearSourceRoot(sourceRootPath)
                 .totalFileNum(totalFileNum)
                 .finishFileNum(0L)
                 .clearStatus(0)

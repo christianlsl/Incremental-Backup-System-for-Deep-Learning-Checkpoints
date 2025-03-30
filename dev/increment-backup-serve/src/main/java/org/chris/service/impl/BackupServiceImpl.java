@@ -15,6 +15,7 @@ import org.chris.common.utils.compress.GzipCompressUtil;
 import org.chris.controller.BackupController;
 import org.chris.controller.WebSocketServer;
 import org.chris.entity.*;
+import org.chris.mapper.RemoteServerMapper;
 import org.chris.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -56,6 +57,8 @@ public class BackupServiceImpl implements BackupService {
     private BackupController backupController;
     @Autowired
     private SysParamService sysParamService;
+    @Autowired
+    private RemoteServerMapper remoteServerMapper;
 
     private Random random = new Random();
 
@@ -266,8 +269,16 @@ public class BackupServiceImpl implements BackupService {
                 backupTask.setTotalFileNum(backupStatistic.getTotalBackupFileNum());
                 backupTask.setTotalByteNum(backupStatistic.getTotalBackupByteNum());
                 setProgress(backupTask);
-                backupTask.setBackupSourceRoot(backupSource.getRootPath());
-                backupTask.setBackupTargetRoot(backupTarget.getTargetRootPath());
+                if(backupSource.getIsRemote()){
+                    backupTask.setBackupSourceRoot(remoteServerMapper.selectNameByID(backupSource.getRemoteServerId())+": "+backupSource.getRootPath());
+                }else {
+                    backupTask.setBackupSourceRoot(backupSource.getRootPath());
+                }
+                if(backupTarget.getIsRemote()){
+                    backupTask.setBackupTargetRoot(remoteServerMapper.selectNameByID(backupTarget.getRemoteServerId())+": "+backupTarget.getTargetRootPath());
+                }else {
+                    backupTask.setBackupTargetRoot(backupTarget.getTargetRootPath());
+                }
                 backupTask.setCreateTime(taskBackupStartTime);
                 // log.info("发送任务消息，通知前端任务暂停");
                 Map<String, Object> dataMap = new HashMap<>();
@@ -393,7 +404,7 @@ public class BackupServiceImpl implements BackupService {
         backupFile.setLastBackupTime(new DateTime());
         backupFile.setFileType(0);
         backupFile.setFileName(sourceFile.getName());
-        backupFile.setSourceFilePath(sourceFile.getPath());
+        // backupFile.setSourceFilePath(sourceFile.getPath());
         // 目录的后缀为空
         backupFile.setFileSuffix(null);
         backupFile.setFileLength(sourceFile.length());
@@ -485,8 +496,16 @@ public class BackupServiceImpl implements BackupService {
             backupTask.setBackupTime(curTime - taskBackupStartTime.getTime());
             backupTaskService.updateById(backupTask);
             // 剩下的信息用来给前端看的，不需要更新到数据库中
-            backupTask.setBackupSourceRoot(source.getRootPath());
-            backupTask.setBackupTargetRoot(getTargetRootPath(task, source, target));
+            if(source.getIsRemote()){
+                backupTask.setBackupSourceRoot(remoteServerMapper.selectNameByID(source.getRemoteServerId())+": "+source.getRootPath());
+            }else {
+                backupTask.setBackupSourceRoot(source.getRootPath());
+            }
+            if(target.getIsRemote()){
+                backupTask.setBackupTargetRoot(remoteServerMapper.selectNameByID(target.getRemoteServerId())+": "+getTargetRootPath(task, source, target));
+            }else {
+                backupTask.setBackupTargetRoot(getTargetRootPath(task, source, target));
+            }
             // backupTask.setTotalFileNum(backupStatistic.totalBackupFileNum);
             // backupTask.setTotalByteNum(backupStatistic.totalBackupByteNum);
             backupTask.setCreateTime(taskBackupStartTime);

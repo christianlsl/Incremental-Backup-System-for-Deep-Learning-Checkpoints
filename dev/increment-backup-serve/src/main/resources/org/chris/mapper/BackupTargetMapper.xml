@@ -13,4 +13,10 @@
     <sql id="Base_Column_List">
         id,backup_source_id,taget_root_path
     </sql>
+    <select id="getRootPathById" resultType="java.lang.String">
+        SELECT root_path FROM backup_target WHERE id = #{targetId}
+    </select>
+    <select id="getIsRemoteById" resultType="java.lang.Boolean">
+        SELECT is_remote FROM backup_target WHERE id = #{targetId}
+    </select>
 </mapper>

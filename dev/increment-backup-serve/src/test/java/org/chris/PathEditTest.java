@@ -55,21 +55,21 @@ public class PathEditTest {
         backupTargetService.updateBatchById(list);
     }
 
-    @Test
-    public void backupTaskPathEdit() {
-        List<BackupTask> list = backupTaskService.list();
-        for (BackupTask item : list) {
-            if (item.getBackupSourceRoot().startsWith("/Volumes/MacSpan")) {
-                item.setBackupSourceRoot("E:" + item.getBackupSourceRoot().replace("/Volumes/MacSpan", ""));
-            } else if (item.getBackupSourceRoot().startsWith("/Volumes/Win")) {
-                item.setBackupSourceRoot("D:" + item.getBackupSourceRoot().replace("/Volumes/Win", ""));
-            }
-            if (item.getBackupTargetRoot().startsWith("/Volumes/Dam")) {
-                item.setBackupTargetRoot("Z:" + item.getBackupTargetRoot().replace("/Volumes/Dam", ""));
-            }
-        }
-        backupTaskService.updateBatchById(list);
-    }
+//    @Test
+//    public void backupTaskPathEdit() {
+//        List<BackupTask> list = backupTaskService.list();
+//        for (BackupTask item : list) {
+//            if (item.getBackupSourceRoot().startsWith("/Volumes/MacSpan")) {
+//                item.setBackupSourceRoot("E:" + item.getBackupSourceRoot().replace("/Volumes/MacSpan", ""));
+//            } else if (item.getBackupSourceRoot().startsWith("/Volumes/Win")) {
+//                item.setBackupSourceRoot("D:" + item.getBackupSourceRoot().replace("/Volumes/Win", ""));
+//            }
+//            if (item.getBackupTargetRoot().startsWith("/Volumes/Dam")) {
+//                item.setBackupTargetRoot("Z:" + item.getBackupTargetRoot().replace("/Volumes/Dam", ""));
+//            }
+//        }
+//        backupTaskService.updateBatchById(list);
+//    }
 
     @Test
     public void backupFilePathEdit() {

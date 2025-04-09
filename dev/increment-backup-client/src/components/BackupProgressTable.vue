@@ -1,6 +1,6 @@
 <template>
   <div class="tableTitle">备份进度列表</div>
-  <el-table :data="taskList" border max-height=190>
+  <el-table :data="taskList" border max-height=270>
     <el-table-column prop="backupSourceRoot" label="备份信息" width="1200" align="center" :show-overflow-tooltip="true">
       <template #default="scope">
         <div style="display: flex">
@@ -34,7 +34,7 @@
                   失 败
                 </span>
                 <span v-if="scope.row.backupStatus === 4" style="color: #f54248">
-                  暂 停
+                  中止
                 </span>
               </div>
             </div>
@@ -178,16 +178,30 @@
               </div>
             </div>
           </div>
+          <div style="height: 8px"></div>
+          <div style="font-size: 15px;display: flex;align-items: center">
+            <div style="color: #868585;font-size: 15px;display: flex;align-items: center">
+              <div
+                style="display:flex;justify-content: center;align-items: center;color:#888888;border:#c7c7c7 1px solid;border-radius: 2px;padding: 3px 3px;height: 20px;margin-right: 5px">
+                当前文件
+              </div>
+              <el-tooltip :content=scope.row.curTargetFilePath>
+                <div style="width: 140px;color: #3f5c8a;display: flex;align-items: center">
+                  {{ getFileNameFromPath(scope.row.curTargetFilePath) }}
+                </div>
+              </el-tooltip>
+            </div>
+          </div>
         </div>
       </template>
     </el-table-column>
     <el-table-column prop="backupSourceRoot" label="操作" width="80" align="center" fixed="right">
       <template #default="scope">
         <el-button type="danger" plain size="small" v-if="scope.row.backupStatus === 1" @click="stopTask(scope.row.id)">
-          暂 停
+          停止
         </el-button>
         <el-button type="danger" plain size="small" v-else disabled @click="stopTask(scope.row.id)">
-          暂 停
+          停止
         </el-button>
       </template>
     </el-table-column>
@@ -237,6 +251,15 @@ export default {
      */
     formatBytes(byteNum) {
       return storageUtil.formatBytes(byteNum);
+    },
+    /**
+     * 从路径中提取文件名
+     */
+    getFileNameFromPath(path) {
+      if (!path) return '暂无文件';
+      // 处理Windows和Unix风格的路径分隔符
+      const lastSlashIndex = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
+      return lastSlashIndex === -1 ? this.truncateString(path, 20) : this.truncateString(path.substring(lastSlashIndex + 1), 20);
     }
   }
 }

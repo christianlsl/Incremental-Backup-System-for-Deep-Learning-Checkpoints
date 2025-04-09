@@ -14,6 +14,9 @@ public class ServiceException extends AbstractException {
         this(null, errorCode);
     }
 
+    public ServiceException(String message, Throwable throwable) {
+        this(message, throwable, BaseErrorCode.SERVICE_ERROR);
+    }
     public ServiceException(String message, IErrorCode errorCode) {
         this(message, null, errorCode);
     }

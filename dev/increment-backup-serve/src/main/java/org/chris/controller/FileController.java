@@ -1,5 +1,7 @@
 package org.chris.controller;
 
+import org.chris.common.errorcode.BaseErrorCode;
+import org.chris.common.exception.ServiceException;
 import org.chris.common.page.PageResponse;
 import org.chris.common.result.Result;
 import org.chris.common.result.Results;
@@ -8,7 +10,10 @@ import org.chris.entity.request.BackupFileRequest;
 import org.chris.service.BackupFileService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.UriUtils;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 
@@ -86,6 +91,12 @@ public class FileController {
     public Result listChildrenBySourceIdAndFatherId(@RequestParam("sourceId") Long sourceId, @RequestParam("fatherId") Long fatherId) {
         List<BackupFile> messageList = fileService.listChildrenBySourceIdAndFatherId(sourceId, fatherId);
         return Results.success(messageList);
+    }
+
+    @GetMapping("/getView")
+    public Result getView(@RequestParam("backupFileId") String backupFileId) {
+        return null;
+//        return fileService.getView(filePath);
     }
 }
 

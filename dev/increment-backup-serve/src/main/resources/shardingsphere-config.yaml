@@ -12,13 +12,13 @@ rules:
   - !SHARDING
     tables:
       backup_file:
-        actualDataNodes: ds_0.backup_file_${0..15}
+        actualDataNodes: ds_0.backup_file_${0..5}
         tableStrategy:
           standard:
             shardingColumn: backup_source_id
             shardingAlgorithmName: backup_file_hash_mod
       backup_file_history:
-        actualDataNodes: ds_0.backup_file_history_${0..15}
+        actualDataNodes: ds_0.backup_file_history_${0..5}
         tableStrategy:
           standard:
             shardingColumn: backup_source_id
@@ -27,11 +27,11 @@ rules:
       backup_file_hash_mod:
         type: HASH_MOD
         props:
-          sharding-count: 16
+          sharding-count: 6
       backup_file_history_hash_mod:
         type: HASH_MOD
         props:
-          sharding-count: 16
+          sharding-count: 6
 # 开启分表日志
 #props:
 #  sql-show: true

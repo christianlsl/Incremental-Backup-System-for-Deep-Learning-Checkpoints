@@ -1,6 +1,6 @@
 <template>
   <div class="tableTitle">清理进度列表</div>
-  <el-table :data="taskList" border max-height=190>
+  <el-table :data="taskList" border max-height=270>
     <el-table-column label="清理信息" width="1200" align="center" :show-overflow-tooltip="true">
       <template #default="scope">
         <div style="display: flex">

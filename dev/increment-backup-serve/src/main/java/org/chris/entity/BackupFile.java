@@ -20,10 +20,20 @@ import org.chris.entity.base.BaseEntity;
 public class BackupFile extends BaseEntity implements Serializable {
 
     /**
+     * 备份数据源服务器id
+     */
+    private Long sourceServerId;
+
+    /**
      * 属于哪个数据源
      */
     @JsonSerialize(using = ToStringSerializer.class)
     private Long backupSourceId;
+
+    /**
+     * 备份目标服务器id
+     */
+    private Long targetServerId;
 
     /**
      * 属于哪个备份目录

@@ -6,20 +6,27 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.chris.cache.Cache;
 import org.chris.common.exception.ClientException;
+import org.chris.common.exception.ServiceException;
 import org.chris.common.page.PageResponse;
 import org.chris.common.page.PageUtil;
+import org.chris.common.result.Result;
+import org.chris.common.result.Results;
 import org.chris.common.utils.FileUtils;
 import org.chris.common.utils.compress.GzipCompressUtil;
 import org.chris.entity.BackupFile;
 import org.chris.entity.request.BackupFileRequest;
 import org.chris.mapper.BackupFileMapper;
 import org.chris.service.BackupFileService;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.UriUtils;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -32,6 +39,12 @@ import static org.chris.cache.Cache.FILE_TOTAL_NUM;
 @Service
 public class BackupFileServiceImpl extends ServiceImpl<BackupFileMapper, BackupFile>
         implements BackupFileService {
+
+    private final WebClient fastApiWebClient;
+
+    public BackupFileServiceImpl(@Qualifier("fastApiWebClient") WebClient fastApiWebClient) {
+        this.fastApiWebClient = fastApiWebClient;
+    }
 
     @Override
     public PageResponse<BackupFile> pageBackupFileV1(BackupFileRequest request, boolean isOrder) {
@@ -231,6 +244,29 @@ public class BackupFileServiceImpl extends ServiceImpl<BackupFileMapper, BackupF
         for (BackupFile backupFile : list) {
             baseMapper.update(backupFile, new QueryWrapper<BackupFile>().eq("id", backupFile.getId())
                     .eq("backup_source_id", backupFile.getBackupSourceId()));
+        }
+    }
+
+    @Override
+    public Result getView(String filePath) {
+        try {
+            // 对文件路径进行URL编码
+            String encodedPath = UriUtils.encodePath(filePath, StandardCharsets.UTF_8);
+
+            // 发送GET请求
+            Result result = fastApiWebClient.get()
+                    .uri("/getView/{file_path}", encodedPath)
+                    .retrieve()
+                    .bodyToMono(Result.class)
+                    .block(); // 阻塞等待响应
+
+            if(result.isSuccess()) {
+                return Results.success();
+            }else{
+                return Results.failure();
+            }
+        } catch (Exception e) {
+            throw new ServiceException("文件分析失败：" + e.getMessage());
         }
     }
 

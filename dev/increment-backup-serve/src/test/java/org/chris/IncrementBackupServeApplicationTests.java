@@ -2,8 +2,10 @@ package org.chris;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.chris.entity.BackupFile;
+import org.chris.entity.BackupSource;
 import org.chris.entity.BackupTask;
 import org.chris.mapper.BackupFileMapper;
+import org.chris.service.BackupSourceService;
 import org.chris.service.BackupTaskService;
 import org.junit.jupiter.api.Test;
 import org.junit.runner.RunWith;
@@ -21,9 +23,17 @@ import java.util.List;
 class IncrementBackupServeApplicationTests {
 
     @Autowired
+    private BackupSourceService backupSourceService;
+    @Autowired
     private BackupTaskService backupTaskService;
     @Autowired
     private BackupFileMapper backupFileMapper;
+
+//    @Test
+//    void testGetSource() {
+//        BackupSource source = backupSourceService.getById("7392442370742026240");
+//        System.out.println(source.getRemoteServerId());
+//    }
 
     @Test
     void contextLoads() {

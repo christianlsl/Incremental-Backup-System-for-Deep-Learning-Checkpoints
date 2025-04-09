@@ -5,6 +5,9 @@ import com.baomidou.mybatisplus.annotation.TableName;
 
 import java.io.Serializable;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.jcraft.jsch.ChannelSftp;
+import com.jcraft.jsch.Session;
 import lombok.Data;
 import lombok.experimental.Accessors;
 import org.chris.entity.base.BaseEntity;
@@ -25,7 +28,16 @@ public class BackupSource extends BaseEntity implements Serializable {
      */
     private Boolean isRemote;
 
-    private long remoteServerId;
+    private Long remoteServerId;
+
+    @TableField(exist = false)
+    @JsonIgnore
+    private Session sourceSession;
+
+    @TableField(exist = false)
+    @JsonIgnore
+    private ChannelSftp sourceChannelSftp;
+
     /**
      * 备份名称，可以总结一下是备份什么的
      */

@@ -3,13 +3,19 @@ package org.chris.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.jcraft.jsch.ChannelSftp;
+import com.jcraft.jsch.Session;
 import org.chris.common.exception.ClientException;
 import org.chris.common.page.PageResponse;
 import org.chris.common.page.PageUtil;
+import org.chris.common.utils.JSchConnectUtil;
 import org.chris.entity.BackupTarget;
+import org.chris.entity.RemoteServer;
 import org.chris.entity.request.BackupTargetRequest;
 import org.chris.service.BackupTargetService;
 import org.chris.mapper.BackupTargetMapper;
+import org.chris.service.RemoteServerService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -19,6 +25,8 @@ import org.springframework.util.StringUtils;
 @Service
 public class BackupTargetServiceImpl extends ServiceImpl<BackupTargetMapper, BackupTarget>
         implements BackupTargetService {
+    @Autowired
+    private RemoteServerService remoteServerService;
 
     @Override
     public PageResponse<BackupTarget> pageBackupTarget(BackupTargetRequest pageRequest) {
@@ -50,24 +58,24 @@ public class BackupTargetServiceImpl extends ServiceImpl<BackupTargetMapper, Bac
     /**
      * 检查数据备份目标目录是否正确
      *
-     * @param target
+     * @param backuptarget
      * @return
      */
-    //todo 待完善对目录的判断
-    private void checkTarget(BackupTarget target) {
-        if (target == null) {
+    // todo 待完善对目录的判断
+    private void checkTarget(BackupTarget backuptarget) {
+        if (backuptarget == null) {
             throw new ClientException("数据备份目标目录路径不能为空");
         }
-     /*   File file = new File(target.getTagetRootPath());
-        if (!file.exists()) {
-            throw new ClientException("数据备份目标目录路径没有对应的目录，请检查路径是否正确");
+        if (backuptarget.getIsRemote()) {
+            RemoteServer remoteServer = remoteServerService.getById(backuptarget.getRemoteServerId());
+            Session session = JSchConnectUtil.getSession(remoteServer);
+            ChannelSftp channelSftp = JSchConnectUtil.getChannelSftp(session);
+            try {
+                JSchConnectUtil.mkdirs(channelSftp, backuptarget.getTargetRootPath());
+            } catch (Exception e) {
+                throw new ClientException("数据备份目标目录无法创建，请检查路径是否正确");
+            }
+            JSchConnectUtil.closeAll(session,channelSftp);
         }
-        if (!file.isDirectory()) {
-            throw new ClientException("数据备份目标目录路径不是一个目录，而是一个文件，请检查路径是否正确");
-        }*/
     }
 }
-
-
-
-

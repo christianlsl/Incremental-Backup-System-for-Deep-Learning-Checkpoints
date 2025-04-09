@@ -21,6 +21,11 @@ import org.chris.entity.base.BaseEntity;
 public class BackupTask extends BaseEntity implements Serializable {
 
     /**
+     * 备份数据源服务器id
+     */
+    private Long sourceServerId;
+
+    /**
      * 备份数据源根目录
      */
     private String backupSourceRoot;
@@ -66,6 +71,12 @@ public class BackupTask extends BaseEntity implements Serializable {
      */
     @TableField(exist = false)
     private String backupSizeProgress;
+
+    /**
+     * 当前备份到的文件目标路径
+     */
+    @TableField(exist = false)
+    private String curTargetFilePath;
 
     /**
      * 备份时间

@@ -14,6 +14,10 @@ public class ClientException extends AbstractException {
         this(message, null, BaseErrorCode.CLIENT_ERROR);
     }
 
+    public ClientException(String message, Throwable throwable) {
+        this(message, throwable, BaseErrorCode.CLIENT_ERROR);
+    }
+
     public ClientException(String message, IErrorCode errorCode) {
         this(message, null, errorCode);
     }

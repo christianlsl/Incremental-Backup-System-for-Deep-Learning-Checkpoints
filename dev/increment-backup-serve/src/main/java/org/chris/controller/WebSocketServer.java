@@ -23,7 +23,7 @@ public class WebSocketServer {
      * 用户Session保留时间，如果超过该时间，用户还没有给服务端发送消息，认为用户下线，删除其Session
      * 注意：该时间需要比客户端的心跳时间更长
      */
-    private static final long expire = 6000;
+//    private static final long expire = 6000;
 
 
     /**
@@ -57,11 +57,13 @@ public class WebSocketServer {
      * 服务端发送消息给客户端
      */
     public void sendMessage(String message, Session toSession) {
-        try {
+        synchronized(toSession) {
+            try {
 //            log.info("服务端给客户端[{}]发送消息{}", toSession.getId(), message);
-            toSession.getBasicRemote().sendText(message);
-        } catch (Exception e) {
-            log.error("服务端发送消息给客户端失败", e);
+                toSession.getBasicRemote().sendText(message);
+            } catch (Exception e) {
+                log.error("服务端发送消息给客户端失败", e);
+            }
         }
     }
 

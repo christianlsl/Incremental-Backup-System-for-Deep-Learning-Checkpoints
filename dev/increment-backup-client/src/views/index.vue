@@ -71,7 +71,7 @@
       </div>
 
       <!-- 系统参数设置 -->
-      <el-dialog v-model="sysParamDialogVisible" title="" width="85%">
+      <el-dialog v-model="sysParamDialogVisible" title="" width="50%">
         <SysParam ref="sysParamRef" @closeSysParamDialog="sysParamDialogVisible = false"
           @serverListChange="handleServerListChange">
         </SysParam>
@@ -123,6 +123,8 @@ export default {
       // 备份任务列表
       backupTaskList: [],
       backupTaskListDialogVisible: false,
+      // 当前备份任务的备份目标文件路径
+      // curTargetFilePath: "none",
       // 清理任务列表
       clearTaskList: [],
       clearTaskListDialogVisible: false,
@@ -205,19 +207,30 @@ export default {
             dataMap.code === 4
           ) {
             let task = dataMap.backupTask;
-            let isExit = false;
+            let isExist = false;
             for (let i = 0; i < _this.backupTaskList.length; i++) {
               if (_this.backupTaskList[i].id === task.id) {
                 task.backupProgress = parseFloat(task.backupProgress);
                 _this.backupTaskList[i] = task;
-                isExit = true;
+                isExist = true;
+                break;
               }
             }
-            if (isExit === false) {
+            if (isExist === false) {
               task.backupProgress = parseFloat(task.backupProgress);
               _this.backupTaskList.push(task);
             }
-          } else if (dataMap.code === 2) {
+          } else if (dataMap.code === 5) {
+            let task = dataMap.backupTask;
+            for (let i = 0; i < _this.backupTaskList.length; i++) {
+              if (_this.backupTaskList[i].id === task.id) {
+                _this.backupTaskList[i].curTargetFilePath = task.curTargetFilePath;
+                console.log("curTargetFilePath:" + _this.backupTaskList[i].curTargetFilePath);
+                break;
+              }
+            }
+          }
+          if (dataMap.code === 2) {
             ElNotification({
               title: "备份成功通知",
               type: "success",
@@ -480,7 +493,7 @@ export default {
       border-radius: 5px;
       padding: 5px;
       width: calc(50% - 15px);
-      height: 65%;
+      height: 55%;
     }
 
     .table1FooterDiv {
@@ -490,7 +503,7 @@ export default {
       padding: 5px;
       margin-top: 5px;
       width: calc(50% - 15px);
-      height: 30%;
+      height: 40%;
     }
 
     .table2Div {

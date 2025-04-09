@@ -70,7 +70,7 @@ public class ZipCompressUtil {
             byte[] buffer = new byte[1024];
             while ((zipEntry = zis.getNextEntry()) != null) {
                 String fileName = zipEntry.getName();
-                File newFile = new File(destDir.getAbsolutePath() + "\\" + fileName);
+                File newFile = new File(destDir.getAbsolutePath() + "/" + fileName);
 
                 if (zipEntry.isDirectory()) {
                     newFile.mkdirs();

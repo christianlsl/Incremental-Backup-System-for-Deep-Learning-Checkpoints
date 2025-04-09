@@ -2,7 +2,9 @@ package org.chris.entity;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 import org.chris.entity.base.BaseEntity;
 
@@ -14,6 +16,8 @@ import java.io.Serializable;
 @TableName(value = "remote_server")
 @Data
 @Accessors(chain = true)
+@AllArgsConstructor
+@NoArgsConstructor
 public class RemoteServer extends BaseEntity implements Serializable {
     /**
      * 服务器地址(IP/域名)

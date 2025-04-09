@@ -27,6 +27,8 @@ public interface BackupFileMapper extends BaseMapper<BackupFile> {
     List<BackupFile> selectListTest();
 
     Long selectIDByOffset(@Param("offset") long offset);
+
+    List<BackupFile> selectListBySourceId(@Param("backupSourceId") long backupSourceId);
 }
 
 

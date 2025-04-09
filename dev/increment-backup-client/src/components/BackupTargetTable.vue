@@ -31,11 +31,27 @@
           <template #default="scope">
             <div style="display: flex;align-items: center;">
               <div>
-                <el-tooltip :content=scope.row.targetRootPath>
-                  <div style="color: #4783e5;display: flex;align-items: center">
-                    {{ truncateString(scope.row.targetRootPath, 50) }}
+                <div style="color: #a4a4a4;font-size: 12px;display: flex;align-items: center">
+
+                  <div
+                    style="display:flex;justify-content: center;align-items: center;color:#2d7a77;border:#84c1c0 1px solid;border-radius: 2px;padding: 0px 3px;margin-right: 5px;height: 18px">
+                    <div v-if="scope.row.isRemote == true">
+                      <!-- 根据remoteServerId查询remoteServer的connectionName -->
+                      {{
+                        remoteServerList.find(s => s.id == scope.row.remoteServerId)?.connectionName
+                        || '未知服务器'
+                      }}
+                    </div>
+                    <div v-if="scope.row.isRemote == false">
+                      本地目录
+                    </div>
                   </div>
-                </el-tooltip>
+                  <el-tooltip :content=scope.row.targetRootPath>
+                    <div style="color: #3f5c8a;display: flex;align-items: center">
+                      {{ truncateString(scope.row.targetRootPath, 50) }}
+                    </div>
+                  </el-tooltip>
+                </div>
                 <div style="color: #a4a4a4;font-size: 12px;display: flex;align-items: center">
                   <div
                     style="display:flex;justify-content: center;align-items: center;color:#888888;border:#c7c7c7 1px solid;border-radius: 2px;padding: 0px 3px;height: 18px">
@@ -87,11 +103,31 @@
     <!-- 添加或修改备份目标目录 -->
     <el-dialog v-model="addOrUpdateBackupTargetDialogVisible" :title=addOrUpdateBackupTargetTitle width="30%">
       <el-form :model="addOrUpdateBackupTargetForm">
+        <el-form-item label="备份目标类型" :label-width="110" required>
+          <el-radio-group v-model="addOrUpdateBackupTargetForm.isRemote">
+            <el-radio-button label="false">本地</el-radio-button>
+            <el-radio-button label="true">服务器</el-radio-button>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item v-if="addOrUpdateBackupTargetForm.isRemote == 'true'" label="服务器地址" :label-width="110">
+          <el-select v-model="addOrUpdateBackupTargetForm.remoteServerId" placeholder="select server">
+            <el-option v-for="item in remoteServerList" :key="item.id" :label="item.connectionName" :value="item.id">
+              <span style="float: left">{{ item.connectionName }}</span>
+              <span style="
+          float: right;
+          color: var(--el-text-color-secondary);
+          font-size: 13px;  
+        ">
+                {{ item.host }}
+              </span>
+            </el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="目标目录路径" :label-width="110" required>
+          <el-input v-model="addOrUpdateBackupTargetForm.targetRootPath" autocomplete="off" />
+        </el-form-item>
         <el-form-item label="数据源根目录" :label-width="110">
           <el-input v-model="addOrUpdateBackupTargetForm.rootPath" autocomplete="off" disabled />
-        </el-form-item>
-        <el-form-item label="目标目录路径" :label-width="110">
-          <el-input v-model="addOrUpdateBackupTargetForm.targetRootPath" autocomplete="off" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -391,5 +427,70 @@ export default {
 
 .table {
   background: rgba(255, 255, 255, 1);
+}
+
+:deep(.el-table-column--selection) {
+  .el-checkbox__label {
+    color: #c0c4cc;
+  }
+
+  .el-checkbox__input.is-checked .el-checkbox__inner,
+  .el-checkbox__input.is-indeterminate .el-checkbox__inner {
+    background-color: #589A8D;
+    border-color: #589A8D
+  }
+
+  .el-checkbox__input.is-focus .el-checkbox__inner,
+  .el-checkbox__inner:hover {
+    border-color: #589A8D;
+  }
+}
+
+:deep(.el-pagination) {
+
+  // 常规按钮样式
+  .btn-prev,
+  .btn-next,
+  .number:not(.is-active) {
+    color: #606266; // 普通文字颜色
+
+    &:hover {
+      color: #589A8D; // 悬停颜色
+    }
+  }
+
+  // 当前选中页
+  .number.is-active {
+    background-color: #589A8D !important;
+    border-color: #589A8D !important;
+    color: white !important;
+  }
+
+  // 每页显示数量选择器
+  .el-select .el-input {
+    .el-input__wrapper {
+      &:hover {
+        box-shadow: 0 0 0 1px #589A8D inset;
+      }
+
+      &.is-focus {
+        box-shadow: 0 0 0 1px #589A8D inset;
+      }
+    }
+  }
+
+  // 禁用状态
+  button.disabled {
+    color: #c0c4cc;
+  }
+
+  // 跳页输入框
+  .el-pagination__editor {
+
+    input:hover,
+    input:focus {
+      border-color: #589A8D;
+    }
+  }
 }
 </style>

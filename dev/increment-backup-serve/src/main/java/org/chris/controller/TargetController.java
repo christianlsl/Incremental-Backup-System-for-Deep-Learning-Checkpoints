@@ -22,19 +22,6 @@ public class TargetController {
     /**
      * 增添数据
      */
-    @GetMapping("/insertTarget")
-    public Result insertTarget(long backupSourceId, String targetRootPath) {
-        BackupTarget backupTarget = new BackupTarget();
-        backupTarget.setBackupSourceId(backupSourceId);
-        backupTarget.setTargetRootPath(targetRootPath);
-
-        targetService.save(backupTarget);
-        return Results.success();
-    }
-
-    /**
-     * 增添数据
-     */
     @PostMapping("/save")
     public Result save(@RequestBody BackupTarget backupSource) {
         targetService.saveTarget(backupSource);
@@ -48,15 +35,6 @@ public class TargetController {
     public Result<PageResponse<BackupTarget>> list(@RequestBody BackupTargetRequest request) {
         PageResponse<BackupTarget> backupTargetPageResponse = targetService.pageBackupTarget(request);
         return Results.success(backupTargetPageResponse);
-    }
-
-    /**
-     * 删除数据
-     */
-    @DeleteMapping("/removeById")
-    public Result removeById(Integer id) {
-        targetService.removeById(id);
-        return Results.success();
     }
 
     /**

@@ -172,19 +172,104 @@ CLEAR_PROCESS(14, "清理进度更新");
 
 #### /backup/backupBySourceId/{sourceId}
 
-backupBySourceId
-├── backUpByTask
-│   ├── getStatisticMessage  （文件统计）
-│   ├── backUpAllFilesOfFatherFile  （递归处理目录）
-│   │   ├── saveBackupFileDir  （保存目录信息）
-│   │   └── execSingleFileBackUp  （处理单个文件）
-│   │       ├── constructBackupFile  （构建文件记录）
-│   │       ├── buffer1Process  （新文件批量处理）
-│   │       └── buffer2Process  （已有文件更新处理）
-│   ├── buffer1Process  （批量插入新记录）
-│   └── buffer2Process  （批量更新记录）
-├── checkSourceAndTarget  （验证备份源/目标）
-└── getBestBackupTarget  （选择最优备份目标（分散/集中备份））
+##### 流程
+
+1. 检查备份源和目标`checkSourceAndTarget(sourceId)`
+
+   + 检查备份源目录是否存在 和 准备好备份目标目录，返回taskList（如果备份类型为0集中备份，则返回[{BackupSource，BackupTarget},{},...]，如果为1分散备份，则返回[{BackupSource，List<BackupTarget>}]）
+
+   + 如果创建目标目录失败，则删除BackupTarget
+
+   + 如果taskList为空，则删除此次备份请求，返回failure
+
+     
+
+2. 建立异步线程`CompletableFuture.runAsync（backupService.backupBySourceId(sourceId, taskList)）`
+
+   + 异步进行文件备份处理，防止对主进程产生影响
+
+     
+
+3. 备份处理`CompletableFuture.runAsync（backupService.backupBySourceId(sourceId, taskList)）`
+
+   backupBySourceId
+   ├── backUpByTask
+   │   ├── getStatisticMessage  （文件统计）
+   │   ├── backUpAllFilesOfFatherFile  （递归处理目录）
+   │   │   ├── saveBackupFileDir  （保存目录信息）
+   │   │   └── execSingleFileBackUp  （处理单个文件）
+   │   │       ├── constructBackupFile  （构建文件记录）
+   │   │       ├── buffer1Process  （新文件批量处理）
+   │   │       └── buffer2Process  （已有文件更新处理）
+   │   ├── buffer1Process  （批量插入新记录）
+   │   └── buffer2Process  （批量更新记录）
+   ├── checkSourceAndTarget  （验证备份源/目标）
+   └── getBestBackupTarget  （选择最优备份目标（分散/集中备份））
+
+   + 获取IgnoreDir和IgnoreFile，即忽略文件和忽略文件夹
+
+   + 使用CompletableFuture实现异步并行处理任务：
+
+     - 创建与任务数量taskList.size()相同的CompletableFuture数组
+
+     - 每个任务通过runAsync方法异步执行备份操作backUpByTask(task, ignoreFileList, ignoreDirectoryList)
+
+     - 使用系统自定义的线程池executor来管理线程资源
+     - 任务同步：CompletableFuture.allOf(futureArr).join()阻塞操作，确保所有备份任务完成后才继续执行
+
+   + 发生错误时，通过webSocketServer向前端同步发送数据
+
+   + 备份完成，移除相应数据源ID
+
+   
+
+4. 处理单个备份任务`backUpByTask`
+
+- 获取备份目标目录 getTargetRootPath：如果为集中备份，直接获取rootPath；如果为分散备份，把TargetList中所有rootPath全部拼接为一个字符串
+- 创建BackupTask备份任务对象，同时存储至数据库
+- 通过WebSocket通知前端开始备份
+- 创建BackupStatistic对象，记录实时备份进度数据
+- 查询出数据源和备份目标对应的备份文件信息，即查询出当前数据源中所有已经备份过的文件列表backupFileList
+- 创建backupFileBuffer1和backupFileBuffer2，后期缓冲进行统一备份操作
+- 在backUpAllFilesOfFatherFile函数中递归搜寻处理文件和文件夹
+- 处理缓冲区：backupFileBuffer1：对所有未备份过的新文件进行处理；backupFileBuffer2：对数据库已存的文件进行处理
+- 清理Set中所有被停止的备份任务，其中set使用*ConcurrentHashMap*<>().newKeySet()，保证线程安全
+- 更新backupTask数据库，并通知前端进度
+- 更新Cache缓存中备份的文件总数
+
+​	
+
+5. 递归处理父文件夹中所有文件`backUpAllFilesOfFatherFile`
+
++ 获取当前文件的sonFileArray，遍历此列表：
+  + 如果任务被暂停，退出备份，存储当前备份任务的信息，并通知前端
+  + 如果sonFile为文件夹：
+    + 如果是分散备份，找出目标目录列表中，空间大于备份文件大小，且剩余空间最大的目录。如果有多个目录条件相同，则随机选取其中一个，将文件备份于此。
+    + 查询备份文件数据表是否已经包含此文件记录，若没有，则存储此文件数据
+    + 检查并创建备份目标文件夹
+    + 列出当前sonFileDictionary下的所有子文件，继续递归操作
+  + 如果sonFile为文件：
+    + 检查是否为忽略文件/忽略文件夹
+    + 如果文件没有备份过：
+      + 检查备份方式和压缩方式（GZip），生成md5哈希编码，创建备份文件实体类对象和备份历史实体对象
+      + 执行单文件备份
+      + 加入buffer1文件缓冲队列和备份历史缓冲队列：缓冲队列的size大于BATCH_SIZE时，会把队列中的备份文件和备份历史批量存入数据库
+    + 如果文件备份过：
+      + 直接从数据库字典中获取对象实体
+      + 加入buffer2文件缓冲队列。在size大于BATCH_SIZE时：
+        + 获取队列中备份文件对应的备份历史记录
+        + 遍历缓存队列：
+          + 判断是否需要重新备份：
+            + 如果文件的 修改时间 和 文件大小 都和数据库中的对应，认为文件没有被修改，无需备份
+            + 如果修改时间不一样，文件大小一样，追加校验一次hash，如果md5哈希值一样，则更新修改时间，不执行备份；否则重新执行备份
+            + 检查备份目标文件夹是否存在此文件，若不存在，仍需要重新备份(如果第一次备份没有压缩，第二次备份选择压缩，则会重新压缩备份)：
+              + 重新备份：
+                + 检查目标目录的文件对应的目录是否存在，不存在则创建
+                + 执行单文件备份
+                + 更新备份文件信息，保存备份历史记录
+    + 通知前端备份进度
+
+
 
 + backUpByTask
 
@@ -302,7 +387,30 @@ clearBySourceId
 + /compress/unCompress/{fileMessageId} 解压文件
 + /compress/downloadUnCompressFile/{fileMessageId} 下载解压后的文件
 
+
+
+### JSchUtils——SSH工具包
+
++ jsch的sftp(ChannelSftp、Session)是不能在多线程下进行公用的。如果希望在多线程下操作sftp,那么需要对ChannelSftp、Session进行处理，有如下方案：
+
+  1. 每次执行时重新建立session连接
+
+  2. 变量加锁：
+
+     + synchronized 关键字
+     + ReentrantLock 可重入锁：通过lock() 和unlock()方法来手动控制对变量的锁定和释放
+
+  3. ThreadLocal：每个Thread内有自己的实例副本，且该副本只能由当前 Thread 使用。使用ThreadLocal包装ChannelSftp、Session保证线程安全
+
+     ```java
+       ThreadLocal<ChannelSftp> channelThreadLocal = new ThreadLocal<>();
+         ThreadLocal<Session> sessionThreadLocal = new ThreadLocal<>();
+     ```
+
+     
+
 ## 前端项目
+
 - Vue
 - Element Plus
 - Axios
@@ -403,6 +511,11 @@ clearBySourceId
 - backupTime：备份耗时
 - endTime: 备份结束时间
 ```
+backupTargetRoot：目标目录路径
+
++ 集中备份：backupTargetRoot = "rootPath"
++ 分散备份：backupTargetRoot = remoteServerId@rootPath\nremoteServerId2@rootPath2\n...\nrootPath9\n...
+
 作用：跟踪备份任务执行状态和进度
 
 ### 7. SysParam

@@ -22,18 +22,6 @@ public class SourceController {
     /**
      * 增添数据
      */
-//    @GetMapping("/insertSource")
-//    public Result insertSource(String rootPath, String backupName) {
-//        BackupSource backupSource = new BackupSource();
-//        backupSource.setRootPath(rootPath);
-//        backupSource.setBackupName(backupName);
-//        sourceService.save(backupSource);
-//        return Results.success();
-//    }
-
-    /**
-     * 增添数据
-     */
     @PostMapping("/save")
     public Result save(@RequestBody BackupSource backupSource) {
         sourceService.saveSource(backupSource);

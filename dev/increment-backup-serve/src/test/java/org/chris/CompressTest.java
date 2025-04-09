@@ -129,4 +129,11 @@ public class CompressTest {
         }
     }
 
+    @Test
+    public void compressSameTest() {
+        File sourceFile = new File("F:/backup_test/animal protecting.docx");
+        String targetFilePath = "F:/backup_test/animal protecting.docx";
+        GzipCompressUtil.compressFile(sourceFile, targetFilePath);
+    }
+
 }

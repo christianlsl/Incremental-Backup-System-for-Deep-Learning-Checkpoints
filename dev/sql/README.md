@@ -3,7 +3,7 @@
 ### 1. 运行容器
 
 ```shell
-docker run -itd --name mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=2001@Lsl mysql
+docker run -itd --name mysql -p 3306:3306 --restart=always -e MYSQL_ROOT_PASSWORD=2001@Lsl mysql
 ```
 
 ### 2. 导入sql

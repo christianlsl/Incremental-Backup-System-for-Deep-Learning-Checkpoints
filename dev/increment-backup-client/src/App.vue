@@ -6,7 +6,7 @@ export default {
 </script>
 
 <template>
-<!--  <HelloWorld msg="Vite + Vue" />-->
+  <!--  <HelloWorld msg="Vite + Vue" />-->
   <div id="app">
     <router-view />
   </div>
@@ -19,9 +19,11 @@ export default {
   will-change: filter;
   transition: filter 300ms;
 }
+
 .logo:hover {
   filter: drop-shadow(0 0 2em #646cffaa);
 }
+
 .logo.vue:hover {
   filter: drop-shadow(0 0 2em #42b883aa);
 }

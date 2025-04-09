@@ -8,7 +8,7 @@ public enum WebsocketNoticeEnum {
     BACKUP_SUCCESS(2, "完成备份"),
     BACKUP_STOP(3, "暂停备份"),
     BACKUP_PROCESS(4, "备份进度更新"),
-
+    BACKUP_CURFILE(5,"当前备份的文件"),
     //// 清理专用
     CLEAR_START(10, "开始清理"),
     CLEAR_ERROR(11, "清理失败"),

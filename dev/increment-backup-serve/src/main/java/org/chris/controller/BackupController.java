@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.chris.common.exception.ClientException;
 import org.chris.common.result.Result;
 import org.chris.common.result.Results;
+import org.chris.common.utils.JSchConnectUtil;
 import org.chris.entity.Task;
 import org.chris.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +16,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadPoolExecutor;
-
 
 @RestController
 @RequestMapping("/backup")
@@ -58,7 +58,7 @@ public class BackupController {
         // 开始备份
         backupingSourceIDSet.add(sourceId);
         // backupService.backupBySourceId(sourceId, taskList);
-        CompletableFuture.runAsync(() -> {
+        CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
             try {
                 backupService.backupBySourceId(sourceId, taskList);
             } catch (ServerException e) {
@@ -76,6 +76,14 @@ public class BackupController {
             return null;
         });
 
+        // 等待异步任务完成
+        future.join();
+
+        // 所有任务完成后关闭连接
+        for (Task task : taskList) {
+            JSchConnectUtil.closeAll(task.getSource().getSourceSession(), task.getSource().getSourceChannelSftp());
+            JSchConnectUtil.closeAll(task.getTarget().getTargetSession(), task.getTarget().getTargetChannelSftp());
+        }
         return Results.success();
     }
 

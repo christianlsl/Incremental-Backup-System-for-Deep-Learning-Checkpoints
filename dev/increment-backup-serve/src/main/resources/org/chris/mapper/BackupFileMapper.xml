@@ -104,6 +104,15 @@
         from backup_file
         where #{id} >= id order by id desc limit 10
     </select>
+    <select id="selectListBySourceId" resultType="org.chris.entity.BackupFile">
+        select id,
+               backup_source_id,
+               backup_target_id,
+               source_file_path,
+               target_file_path
+        from backup_file
+        where backup_source_id = #{backupSourceId}
+    </select>
     <select id="getMaxId" resultType="java.lang.Long">
         select max(id) from backup_file
     </select>

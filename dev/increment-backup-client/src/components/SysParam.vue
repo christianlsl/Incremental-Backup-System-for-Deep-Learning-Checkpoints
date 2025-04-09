@@ -120,7 +120,7 @@
 
       <!-- 修改服务器信息 -->
       <el-dialog v-model="updateServerDialogVisible" :title=addOrUpdateServerTitle width="400px">
-        <el-form :model="addOrUpdateServerForm" label-width="120px">
+        <el-form :model="addOrUpdateServerForm" label-width="120px" ref="updateServerDialogRef">
           <el-form-item label="连接名称">
             <el-input v-model="addOrUpdateServerForm.connectionName" placeholder="connectionName" />
           </el-form-item>
@@ -140,7 +140,8 @@
             <el-input v-model="addOrUpdateServerForm.newPassword" placeholder="newPassword" show-password />
           </el-form-item>
         </el-form>
-        <el-button plain style="float: left;margin-left: 80px" type="success" @click="testConnection">测试连接</el-button>
+        <el-button plain style="float: left;margin-left: 80px" type="success"
+          @click="testConnection('update')">测试连接</el-button>
         <div v-loading="loading" style="margin-top: 10px"></div>
         <template #footer>
           <span class="dialog-footer">
@@ -170,7 +171,7 @@
             <el-input v-model="addOrUpdateServerForm.newPassword" placeholder="Password" show-password />
           </el-form-item>
           <el-form-item>
-            <el-button plain type="success" @click="testConnection">测试连接</el-button>
+            <el-button plain type="success" @click="testConnection('add')">测试连接</el-button>
             <div v-loading="loading" style="margin-top: 10px"></div>
           </el-form-item>
           <el-form-item>
@@ -312,7 +313,7 @@ export default {
       }
       remoteServerApi.update(this.addOrUpdateServerForm).then(res => {
         this.listServer(false);
-        this.addOrUpdateServerDialogVisible = false;
+        this.updateServerDialogVisible = false;
         ElMessage({
           message: "修改成功",
           type: 'success',
@@ -355,8 +356,9 @@ export default {
         })
       })
     },
-    testConnection() {
-      this.$refs.addServerDialogRef.validate(valid => {
+    testConnection(formRef) {
+      const ref = formRef === 'add' ? this.$refs.addServerDialogRef : this.$refs.updateServerDialogRef;
+      ref && ref.validate(valid => {
         //表单验证失败
         if (!valid) {
           //提示语

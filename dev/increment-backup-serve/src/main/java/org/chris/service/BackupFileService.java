@@ -1,6 +1,7 @@
 package org.chris.service;
 
 import org.chris.common.page.PageResponse;
+import org.chris.common.result.Result;
 import org.chris.entity.BackupFile;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.chris.entity.request.BackupFileRequest;
@@ -54,5 +55,10 @@ public interface BackupFileService extends IService<BackupFile> {
 
     byte[] downloadUnCompressFile(BackupFile fileMessage);
 
+//    List<BackupFile> selectListBySourceId()
+
     void updateBatchByIdAndSourceId(List<BackupFile> list);
+
+    Result getView(String filePath);
+
 }

@@ -3,6 +3,8 @@ package org.chris.service.impl;
 import cn.hutool.core.date.DateTime;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.jcraft.jsch.ChannelSftp;
+import com.jcraft.jsch.SftpException;
 import lombok.Cleanup;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -11,6 +13,7 @@ import org.chris.common.exception.ClientException;
 import org.chris.common.exception.ServiceException;
 import org.chris.common.page.PageResponse;
 import org.chris.common.utils.FileUtils;
+import org.chris.common.utils.JSchConnectUtil;
 import org.chris.common.utils.SnowFlakeUtil;
 import org.chris.controller.WebSocketServer;
 import org.chris.entity.BackupFile;
@@ -18,6 +21,7 @@ import org.chris.entity.BackupSource;
 import org.chris.entity.ClearStatistic;
 import org.chris.entity.ClearTask;
 import org.chris.entity.request.BackupFileRequest;
+import org.chris.mapper.BackupFileMapper;
 import org.chris.mapper.RemoteServerMapper;
 import org.chris.service.BackupFileHistoryService;
 import org.chris.service.BackupFileService;
@@ -55,6 +59,9 @@ public class ClearServiceImpl implements ClearService {
     private DataSource dataSource;
     @Autowired
     private RemoteServerMapper remoteServerMapper;
+    @Autowired
+    private BackupFileMapper backupFileMapper;
+
     /**
      * 检查数据，删除 无效备份信息 和 已备份文件
      * 无效:已备份文件和原文件对应不上(原文件被删除了)
@@ -69,7 +76,7 @@ public class ClearServiceImpl implements ClearService {
     /**
      * 分批处理
      * 检查数据，删除 无效备份信息 和 已备份文件
-     * 
+     *
      * @param sourceId
      */
     public void clearBySourceIdV1(Long sourceId) {
@@ -83,10 +90,11 @@ public class ClearServiceImpl implements ClearService {
             throw new ClientException("所需要清理的数据源不存在");
         }
         String sourceRootPath = null;
-        if(source.getIsRemote()){
-            sourceRootPath=remoteServerMapper.selectNameByID(source.getRemoteServerId())+": "+source.getRootPath();
-        }else {
-            sourceRootPath=source.getRootPath();
+        if (source.getIsRemote()) {
+            sourceRootPath = remoteServerMapper.selectNameByID(source.getRemoteServerId()) + ": "
+                    + source.getRootPath();
+        } else {
+            sourceRootPath = source.getRootPath();
         }
         clearTask.setClearSourceRoot(sourceRootPath);
 
@@ -190,25 +198,13 @@ public class ClearServiceImpl implements ClearService {
             throw new ClientException("无效的数据源ID");
         }
 
-        // 获取 dataSource Bean 的连接
-        @Cleanup
-        Connection conn = dataSource.getConnection();
-        // 预编译语句防止SQL注入
-        String sql = "SELECT id, source_file_path, target_file_path FROM backup_file WHERE backup_source_id = ?";
-        @Cleanup
-        PreparedStatement stmt = conn.prepareStatement(
-                sql,
-                ResultSet.TYPE_FORWARD_ONLY,
-                ResultSet.CONCUR_READ_ONLY);
-        stmt.setLong(1, sourceId);
-        stmt.setFetchSize(Integer.MIN_VALUE);
-
         long start = System.currentTimeMillis();
+        List<BackupFile> backupFileList = backupFileMapper.selectListBySourceId(sourceId);
         // 查询sql，只查询关键的字段
-        @Cleanup
-        ResultSet rs = stmt.executeQuery();
+        // @Cleanup
+        // ResultSet rs = stmt.executeQuery();
         try {
-            loopResultSetProcessClear(rs, sourceId);
+            loopResultSetProcessClear(backupFileList, sourceId);
             log.info("流式清理完成，耗时：{}秒 | 数据源ID：{}",
                     (System.currentTimeMillis() - start) / 1000,
                     sourceId);
@@ -221,20 +217,20 @@ public class ClearServiceImpl implements ClearService {
     /**
      * 循环读取，每次读取一行数据进行处理
      *
-     * @param rs
+     * @param backupFileList
      * @param sourceId
      * @return
      */
     @SneakyThrows
-    private Long loopResultSetProcessClear(ResultSet rs, Long sourceId) {
+    private Long loopResultSetProcessClear(List<BackupFile> backupFileList, Long sourceId) {
         // 填充数据源相关信息
         BackupSource source = backupSourceService.getById(sourceId);
         if (source == null) {
             throw new ClientException("所需要清理的数据源不存在");
         }
         // 中途用来存储需要删除的文件信息
+        List<BackupFile> removeBackupFileList = new ArrayList<>();
         List<Long> removeBackupFileIdList = new ArrayList<>();
-        List<String> removeBackupTargetFilePathList = new ArrayList<>();
         // 查询文件总数
         long totalFileNum = backupFileService.count(Wrappers.query(new BackupFile()).eq("backup_source_id", sourceId));
         // 已经扫描的文件数量
@@ -244,10 +240,11 @@ public class ClearServiceImpl implements ClearService {
         long curSecond;
 
         String sourceRootPath = null;
-        if(source.getIsRemote()){
-            sourceRootPath=remoteServerMapper.selectNameByID(source.getRemoteServerId())+": "+source.getRootPath();
-        }else {
-            sourceRootPath=source.getRootPath();
+        if (source.getIsRemote()) {
+            sourceRootPath = remoteServerMapper.selectNameByID(source.getRemoteServerId()) + ": "
+                    + source.getRootPath();
+        } else {
+            sourceRootPath = source.getRootPath();
         }
         // 发送消息通知前端 清理正式开始
         ClearTask clearTask = ClearTask.builder()
@@ -264,26 +261,33 @@ public class ClearServiceImpl implements ClearService {
         dataMap.put("clearTask", clearTask);
         notify(WebsocketNoticeEnum.CLEAR_START, dataMap);
 
-        // 每次获取一行数据进行处理，rs.next()如果有数据返回true，否则返回false
-        while (rs.next()) {
+        // 每次获取数据进行处理
+        for (BackupFile backupFile : backupFileList) {
             // 获取数据中的属性
-            long fileId = rs.getLong("id");
-            String sourceFilePath = rs.getString("source_file_path");
-            String targetFilePath = rs.getString("target_file_path");
+            long fileId = backupFile.getId();
+            String sourceFilePath = backupFile.getSourceFilePath();
+            Long sourceServerId = backupFile.getSourceServerId();
 
             // 所扫描的文件数量+1
             finishFileNum++;
 
-            // 获取备份文件的路径
-            File sourceFile = new File(sourceFilePath);
-            if (!sourceFile.exists()) {
-                // --if-- 如果原目录该文件不存在，则删除
-                removeBackupFileIdList.add(fileId);
-                removeBackupTargetFilePathList.add(targetFilePath);
+            if (sourceServerId == null) {
+                File sourceFile = new File(sourceFilePath);
+                if (!sourceFile.exists()) {
+                    // --if-- 如果原目录该文件不存在，则删除
+                    removeBackupFileList.add(backupFile);
+                    removeBackupFileIdList.add(fileId);
+                }
+            } else {
+                ChannelSftp channelSftp = JSchConnectUtil.getChannelSftp(sourceServerId);
+                if (!JSchConnectUtil.exists(sourceFilePath, channelSftp)) {
+                    removeBackupFileList.add(backupFile);
+                    removeBackupFileIdList.add(fileId);
+                }
             }
 
-            if (removeBackupFileIdList.size() >= 2000) {
-                clear(removeBackupFileIdList, removeBackupTargetFilePathList, clearStatistic);
+            if (removeBackupFileList.size() >= 2000) {
+                clear(removeBackupFileIdList, removeBackupFileList, clearStatistic);
             }
 
             curSecond = System.currentTimeMillis() / 1000;
@@ -300,7 +304,7 @@ public class ClearServiceImpl implements ClearService {
         }
 
         // 循环结束之后，再清理一次，避免文件数没有到达清理批量导致清理失败
-        clear(removeBackupFileIdList, removeBackupTargetFilePathList, clearStatistic);
+        clear(removeBackupFileIdList, removeBackupFileList, clearStatistic);
 
         // 告诉前端，清理成功
         clearTask.setFinishFileNum(finishFileNum);
@@ -314,29 +318,36 @@ public class ClearServiceImpl implements ClearService {
 
     /**
      * 执行清理
-     * 
+     *
      * @param removeBackupFileIdList
-     * @param removeBackupTargetFilePathList
+     * @param removeBackupFileList
      * @param clearStatistic
      */
-    private void clear(List<Long> removeBackupFileIdList, List<String> removeBackupTargetFilePathList,
-            ClearStatistic clearStatistic) {
+    private void clear(List<Long> removeBackupFileIdList, List<BackupFile> removeBackupFileList,
+            ClearStatistic clearStatistic) throws SftpException {
         // 批量删除无效备份文件
         backupFileService.removeByIds(removeBackupFileIdList);
         // 删除无效的已备份文件
-        for (String backupTargetFilePath : removeBackupTargetFilePathList) {
-            File removeFile = new File(backupTargetFilePath);
-            if (removeFile.exists()) {
-                boolean delete = FileUtils.recursionDeleteFiles(removeFile, clearStatistic);
-                if (!delete) {
-                    throw new ServiceException("文件无法删除");
+        for (BackupFile backupFile : removeBackupFileList) {
+            if (backupFile.getTargetServerId() != null) {
+                ChannelSftp channelSftp = JSchConnectUtil.getChannelSftp(backupFile.getTargetServerId());
+                if (JSchConnectUtil.exists(backupFile.getTargetFilePath(), channelSftp)) {
+                    JSchConnectUtil.safeDelete(backupFile.getTargetFilePath(), channelSftp);
+                }
+            } else {
+                File removeFile = new File(backupFile.getTargetFilePath());
+                if (removeFile.exists()) {
+                    boolean delete = FileUtils.recursionDeleteFiles(removeFile, clearStatistic);
+                    if (!delete) {
+                        throw new ServiceException("文件无法删除");
+                    }
                 }
             }
         }
         // 批量删除无效备份文件对应的备份记录
         backupFileHistoryService.removeByFileIds(removeBackupFileIdList);
         removeBackupFileIdList.clear();
-        removeBackupTargetFilePathList.clear();
+        removeBackupFileList.clear();
     }
 
     /**

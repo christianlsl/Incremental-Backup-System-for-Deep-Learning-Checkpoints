@@ -8,6 +8,7 @@ import com.jcraft.jsch.Session;
 import org.chris.common.exception.ClientException;
 import org.chris.common.page.PageResponse;
 import org.chris.common.page.PageUtil;
+import org.chris.common.utils.AesUtil;
 import org.chris.common.utils.JSchConnectUtil;
 import org.chris.entity.BackupSource;
 import org.chris.entity.RemoteServer;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class RemoteServerServiceImpl extends ServiceImpl<RemoteServerMapper, RemoteServer>
@@ -93,7 +95,9 @@ public class RemoteServerServiceImpl extends ServiceImpl<RemoteServerMapper, Rem
         } catch (Exception e) {
             throw new RuntimeException("连接Linux失败：" + e.getMessage());
         } finally {
-            JSchConnectUtil.closeSession(session);
+            if (Objects.nonNull(session) && session.isConnected()) {
+                session.disconnect();
+            }
         }
     }
 
@@ -110,7 +114,9 @@ public class RemoteServerServiceImpl extends ServiceImpl<RemoteServerMapper, Rem
         } catch (Exception e) {
             throw new ClientException("无法连接服务器：" + e.getMessage());
         } finally {
-            JSchConnectUtil.closeSession(session);
+            if (Objects.nonNull(session) && session.isConnected()) {
+                session.disconnect();
+            }
         }
     }
 
@@ -122,14 +128,12 @@ public class RemoteServerServiceImpl extends ServiceImpl<RemoteServerMapper, Rem
         remoteServer.setPort(request.getPort());
         remoteServer.setUsername(request.getUsername());
         if (request.getNewPassword() != null) {
-            String salt = BCrypt.gensalt();
-            String hashedPassword = BCrypt.hashpw(request.getNewPassword(), salt);
-            remoteServer.setPasswordHash(hashedPassword);
+            remoteServer.setPasswordHash(AesUtil.encrypt(request.getNewPassword()));
         }
         return remoteServer;
     }
 
     private static boolean checkPassword(String inputPassword, String storedHash) {
-        return BCrypt.checkpw(inputPassword, storedHash);
+        return Objects.equals(inputPassword, AesUtil.decrypt(storedHash));
     }
 }

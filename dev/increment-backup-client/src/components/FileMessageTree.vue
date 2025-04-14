@@ -2,95 +2,94 @@
   <div>
     <div class="tableTitle">
       <div>
-        数据源 {{ fileMessageSourceId }} 对应文件结构
+        数据源 {{ fileMessageBackupName }} 对应文件结构
       </div>
       <div>
         <el-button size="small" style="border-radius: 5px" @click="expandTree()">
-          <Expand style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#0368c5;"/>
+          <Expand style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#0368c5;" />
           展开树
         </el-button>
         <el-button size="small" style="border-radius: 5px" @click="foldTree()">
-          <Fold style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#8a4f03;"/>
+          <Fold style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#8a4f03;" />
           收起树
         </el-button>
       </div>
     </div>
     <div class="table">
       <el-tree :data="fileMessageTreeData" :props="defaultProps" @node-click="handleNodeClick" node-key="id" ref="tree"
-               style="padding: 20px 0px;" highlight-current>
+        style="padding: 20px 0px;" highlight-current>
         <template #default="{ node, data }">
           <div style="width: 100%;display: flex;align-content: center; justify-content: space-between">
             <div style="display: flex;align-content: center;">
               <Folder style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#0d7df8;"
-                      v-if="data.fileType===0&&data.isContainFile===0"/>
+                v-if="data.fileType === 0 && data.isContainFile === 0" />
               <FolderChecked style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#0d7df8;"
-                             v-if="data.fileType===0&&data.isContainFile===1"/>
-              <Document style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#059b4b;" v-if="data.fileType===1"/>
-              <el-tag effect="dark" size="small" style="font-weight: bold" v-if="data.fileType===0">
+                v-if="data.fileType === 0 && data.isContainFile === 1" />
+              <Document style="width: 1.3em; height: 1.3em; margin-right: 8px;color:#059b4b;"
+                v-if="data.fileType === 1" />
+              <el-tag effect="dark" size="small" style="font-weight: bold" v-if="data.fileType === 0">
                 {{ node.label }}
               </el-tag>
-              <el-tag type="success" effect="dark" size="small" style="font-weight: bold" v-if="data.fileType===1">
+              <el-tag type="success" effect="dark" size="small" style="font-weight: bold" v-if="data.fileType === 1">
                 {{ node.label }}
               </el-tag>
-              <el-tooltip
-                  class="box-item"
-                  effect="dark"
-                  content="单击复制文件所在路径"
-                  placement="top"
-                  v-if="data.fileType===1"
-              >
-                <el-tag size="small" style="margin-left: 10px"
-                        @click="copyFilePath(data.targetFilePath)">
+              <el-tooltip class="box-item" effect="dark" content="单击复制文件所在路径" placement="top"
+                v-if="data.fileType === 1">
+                <el-tag size="small" style="margin-left: 10px" @click="copyFilePath(data.targetFilePath)">
                   {{ data.targetFilePath }}
                 </el-tag>
               </el-tooltip>
               <!--文件后缀-->
-              <el-tag type="info" size="small" style="margin-left: 10px" v-if="data.fileType===1">
+              <el-tag type="info" size="small" style="margin-left: 10px" v-if="data.fileType === 1">
                 {{ data.fileSuffix }}
               </el-tag>
 
               <!--源文件大小-->
               <el-tag type="danger" size="small" style="margin-left: 10px"
-                      v-if="data.fileType===1 && data.fileLength>1024*1024*1024"
-              >
+                v-if="data.fileType === 1 && data.fileLength > 1024 * 1024 * 1024">
                 源文件大小：{{ Number(data.fileLength / (1024 * 1024 * 1024)).toFixed(2) }} gb
               </el-tag>
               <el-tag type="warning" size="small" style="margin-left: 10px"
-                      v-else-if="data.fileType===1 && data.fileLength>1024*1024">
+                v-else-if="data.fileType === 1 && data.fileLength > 1024 * 1024">
                 源文件大小：{{ Number(data.fileLength / (1024 * 1024)).toFixed(2) }} mb
               </el-tag>
               <el-tag type="success" size="small" style="margin-left: 10px"
-                      v-else-if="data.fileType===1&&data.fileLength>1024">
+                v-else-if="data.fileType === 1 && data.fileLength > 1024">
                 源文件大小：{{ Number(data.fileLength / (1024)).toFixed(2) }} kb
               </el-tag>
-              <el-tag size="small" style="margin-left: 10px" v-else-if="data.fileType===1&&data.fileLength>=0">
+              <el-tag size="small" style="margin-left: 10px" v-else-if="data.fileType === 1 && data.fileLength >= 0">
                 源文件大小：{{ data.fileLength }} byte
               </el-tag>
 
               <!--压缩文件大小-->
               <el-tag type="danger" size="small" style="margin-left: 10px"
-                      v-if="data.fileType===1&&data.isCompress===1 && data.fileLength>1024*1024*1024">
+                v-if="data.fileType === 1 && data.isCompress === 1 && data.fileLength > 1024 * 1024 * 1024">
                 压缩后大小：{{ Number(data.fileLengthAfterCompress / (1024 * 1024 * 1024)).toFixed(2) }} gb
               </el-tag>
               <el-tag type="warning" size="small" style="margin-left: 10px"
-                      v-else-if="data.fileType===1&&data.isCompress===1 && data.fileLength>1024*1024">
+                v-else-if="data.fileType === 1 && data.isCompress === 1 && data.fileLength > 1024 * 1024">
                 压缩后大小：{{ Number(data.fileLengthAfterCompress / (1024 * 1024)).toFixed(2) }} mb
               </el-tag>
               <el-tag type="success" size="small" style="margin-left: 10px"
-                      v-else-if="data.fileType===1&&data.isCompress===1&&data.fileLength>1024">
+                v-else-if="data.fileType === 1 && data.isCompress === 1 && data.fileLength > 1024">
                 压缩后大小：{{ Number(data.fileLengthAfterCompress / (1024)).toFixed(2) }} kb
               </el-tag>
               <el-tag size="small" style="margin-left: 10px"
-                      v-else-if="data.fileType===1&&data.isCompress===1&&data.fileLength>=0">
+                v-else-if="data.fileType === 1 && data.isCompress === 1 && data.fileLength >= 0">
                 压缩后大小：{{ data.fileLengthAfterCompress }} byte
+              </el-tag>
+              <el-tag type="danger" v-if="data.fileType === 1 && data.isCompress === 0 && isModelFile(data.fileSuffix)"
+                plain size="small" style="margin-left: 10px" @click="showModelStructure(data)">
+                分析模型结构
               </el-tag>
             </div>
 
+
             <div style="float: right;margin-right: 30px">
-              <el-button type="primary" plain @click="compress(data)" size="small" v-if="data.isCompress===1">解 压
+              <el-button type="primary" plain @click="compress(data)" size="small" v-if="data.isCompress === 1">解 压
               </el-button>
               <el-button type="primary" plain @click="downloadUnCompressFile(data)" size="small"
-                         v-if="data.fileType===1&&data.isCompress===1">下 载
+                v-if="data.fileType === 1 && data.isCompress === 1">下 载
               </el-button>
             </div>
           </div>
@@ -104,14 +103,15 @@
 
 import backupFileApi from "../api/backupFileApi.js";
 import compressApi from "../api/compressApi.js";
-import {Expand} from "@element-plus/icons-vue";
-import {ElMessage} from "element-plus";
-import {BASE_URL} from "../utils/axiosRequest.js";
+import { Expand } from "@element-plus/icons-vue";
+import { ElMessage } from "element-plus";
+import { BASE_URL } from "../utils/axiosRequest.js";
 
 export default {
-  components: {Expand},
+  components: { Expand },
   props: {
     fileMessageSourceId: '',
+    fileMessageBackupName: '',
   },
   data() {
     return {
@@ -177,8 +177,8 @@ export default {
       a.setAttribute("download", "");
       a.setAttribute("target", "_blank");
       a.setAttribute(
-          "href",
-          `${BASE_URL}/compress/downloadUnCompressFile/${fileMessage.id}`
+        "href",
+        `${BASE_URL}/compress/downloadUnCompressFile/${fileMessage.id}`
       );
       document.body.appendChild(a);
       a.click();
@@ -210,7 +210,53 @@ export default {
       for (let key in this.$refs.tree.store.nodesMap) {
         this.$refs.tree.store.nodesMap[key].expanded = false
       }
-    }
+    },
+
+    isModelFile(suffix) {
+      const modelExtensions = [
+        '.onnx',    // ONNX
+        '.pb',      // TensorFlow
+        '.meta',    // TensorFlow
+        '.tflite',  // TensorFlow Lite
+        '.h5',      // Keras
+        '.keras',   // Keras
+        '.caffemodel', // Caffe
+        '.prototxt',   // Caffe
+        '.pth',     // PyTorch
+        '.pt',      // PyTorch
+        '.pkl',     // PyTorch
+        '.mlmodel', // Core ML
+        '.pdmodel', // PaddlePaddle
+        '.tnnproto', // TNN
+        '.params',  // MXNet
+        '.nn'       // Barracuda
+      ];
+      return modelExtensions.includes(suffix.toLowerCase());
+    },
+
+    showModelStructure(data) {
+      backupFileApi.getView(data.id).then(res => {
+        if (res.isSuccess) {
+          ElMessage({
+            message: "获取模型结构成功",
+            type: 'success',
+            duration: 2 * 1000
+          })
+        } else {
+          ElMessage({
+            message: "获取模型结构失败:" + res.message,
+            type: 'error',
+            duration: 2 * 1000
+          })
+        }
+      }).catch(err => {
+        ElMessage({
+          message: "获取模型结构失败:" + err,
+          type: 'error',
+          duration: 2 * 1000
+        })
+      })
+    },
 
   },
   beforeCreate() {
@@ -266,6 +312,4 @@ export default {
 .table {
   background: rgba(255, 255, 255, 1);
 }
-
 </style>
-

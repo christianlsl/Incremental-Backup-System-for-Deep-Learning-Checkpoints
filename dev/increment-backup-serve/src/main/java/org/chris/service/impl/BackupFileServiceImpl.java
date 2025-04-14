@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.jcraft.jsch.ChannelSftp;
 import org.chris.cache.Cache;
 import org.chris.common.exception.ClientException;
 import org.chris.common.exception.ServiceException;
@@ -12,6 +13,7 @@ import org.chris.common.page.PageUtil;
 import org.chris.common.result.Result;
 import org.chris.common.result.Results;
 import org.chris.common.utils.FileUtils;
+import org.chris.common.utils.JSchConnectUtil;
 import org.chris.common.utils.compress.GzipCompressUtil;
 import org.chris.entity.BackupFile;
 import org.chris.entity.request.BackupFileRequest;
@@ -198,27 +200,29 @@ public class BackupFileServiceImpl extends ServiceImpl<BackupFileMapper, BackupF
 
     /**
      * 根据ID对指定的fileMessage进行解压操作，如果是目录，则递归解压其所有子文件
-     *
-     * @param fileMessageId
      */
     @Override
-    public void unCompress(Long fileMessageId) {
-        BackupFile fileMessage = baseMapper.selectOne(new QueryWrapper<BackupFile>().eq("id", fileMessageId));
+    public void unCompress(BackupFile fileMessage, ChannelSftp channelSftp) {
+
         if (fileMessage.getFileType() == 1 && fileMessage.getIsCompress() == 1) {
             // --if-- 是文件，直接解压
             String targetFilePath = fileMessage.getTargetFilePath().substring(0,
                     fileMessage.getTargetFilePath().lastIndexOf(".")) + fileMessage.getFileSuffix();
-            File file = new File(fileMessage.getTargetFilePath());
-            if (!file.exists()) {
-                throw new ClientException("压缩包丢失，解压失败");
+            if (channelSftp != null) {
+                JSchConnectUtil.decompressOnServer(channelSftp, fileMessage.getTargetFilePath());
+            } else {
+                File file = new File(fileMessage.getTargetFilePath());
+                if (!file.exists()) {
+                    throw new ClientException("压缩包丢失，解压失败");
+                }
+                GzipCompressUtil.unCompressFile(file, targetFilePath);
             }
-            GzipCompressUtil.unCompressFile(file, targetFilePath);
         } else {
             // --if-- 是目录，解压子文件
             List<BackupFile> sonList = baseMapper
-                    .selectList(new QueryWrapper<BackupFile>().eq("father_id", fileMessageId));
+                    .selectList(new QueryWrapper<BackupFile>().eq("father_id", fileMessage.getId()));
             for (BackupFile message : sonList) {
-                unCompress(message.getId());
+                unCompress(message, channelSftp);
             }
         }
     }
@@ -260,9 +264,9 @@ public class BackupFileServiceImpl extends ServiceImpl<BackupFileMapper, BackupF
                     .bodyToMono(Result.class)
                     .block(); // 阻塞等待响应
 
-            if(result.isSuccess()) {
+            if (result.isSuccess()) {
                 return Results.success();
-            }else{
+            } else {
                 return Results.failure();
             }
         } catch (Exception e) {

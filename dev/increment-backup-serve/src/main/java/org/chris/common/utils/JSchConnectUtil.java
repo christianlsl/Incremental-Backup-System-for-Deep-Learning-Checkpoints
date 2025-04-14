@@ -2,6 +2,7 @@ package org.chris.common.utils;
 
 import com.jcraft.jsch.*;
 import org.apache.commons.lang3.StringUtils;
+import org.chris.common.exception.ClientException;
 import org.chris.common.exception.ServiceException;
 import org.chris.entity.BackupSource;
 import org.chris.entity.BackupTarget;
@@ -433,6 +434,42 @@ public class JSchConnectUtil {
             if (exitStatus != 0) {
                 throw new Exception("服务器端压缩失败，退出码: " + exitStatus);
             }
+        } finally {
+            sessionLock.unlock();
+        }
+    }
+
+    /**
+     * 通过ChannelSftp对服务器端gzip文件解压
+     */
+    public static void decompressOnServer(ChannelSftp channelSftp, String remoteGzipFilePath) throws ServiceException {
+        sessionLock.lock();
+        try {
+            // 检查文件是否是.gz结尾
+            if (!remoteGzipFilePath.endsWith(".gz")) {
+                throw new ClientException("文件不是gzip格式: " + remoteGzipFilePath);
+            }
+
+            ChannelExec channelExec = (ChannelExec) channelSftp.getSession().openChannel("exec");
+            // 使用gunzip命令解压，解压后会删除原.gz文件
+            channelExec.setCommand("gunzip " + remoteGzipFilePath);
+            channelExec.connect();
+
+            // 等待命令执行完成
+            while (!channelExec.isClosed()) {
+                Thread.sleep(100);
+            }
+
+            int exitStatus = channelExec.getExitStatus();
+            channelExec.disconnect();
+
+            if (exitStatus != 0) {
+                throw new ServiceException("服务器端解压失败，退出码: " + exitStatus);
+            }
+        } catch (JSchException e) {
+            throw new ServiceException("服务器端解压失败 "+e.getMessage());
+        } catch (InterruptedException e) {
+            throw new ServiceException("服务器端解压失败 "+e.getMessage());
         } finally {
             sessionLock.unlock();
         }

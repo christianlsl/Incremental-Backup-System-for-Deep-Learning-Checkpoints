@@ -3,8 +3,8 @@ import { ElMessage } from "element-plus";
 import constant from "../constant.js";
 
 //获取配置文件 .env.development 的数据
-const BASE_URL = "http://" + constant.DOMAIN + ":8899";
-const REQUEST_TIMEOUT = 100000;
+const BASE_URL = "http://" + constant.DOMAIN + ":35589" + constant.API_PREFIX;
+const REQUEST_TIMEOUT = 1000000;
 
 // create an axios instance
 const service = axios.create({

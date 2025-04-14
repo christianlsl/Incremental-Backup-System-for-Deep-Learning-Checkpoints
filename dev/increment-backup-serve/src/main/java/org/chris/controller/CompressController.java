@@ -1,8 +1,11 @@
 package org.chris.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.jcraft.jsch.ChannelSftp;
+import org.chris.common.exception.ServiceException;
 import org.chris.common.result.Result;
 import org.chris.common.result.Results;
+import org.chris.common.utils.JSchConnectUtil;
 import org.chris.entity.BackupFile;
 import org.chris.service.BackupFileService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +29,12 @@ public class CompressController {
      */
     @GetMapping("/unCompress/{fileMessageId}")
     public Result unCompress(@PathVariable Long fileMessageId) {
-        backupFileService.unCompress(fileMessageId);
+        BackupFile backupFile = backupFileService.getById(fileMessageId);
+        ChannelSftp channelSftp=null;
+        if(backupFile.getTargetServerId()!=null) {
+            channelSftp = JSchConnectUtil.getChannelSftp(backupFile.getTargetServerId());
+        }
+        backupFileService.unCompress(backupFile,channelSftp);
         return Results.success();
     }
 
@@ -40,6 +48,9 @@ public class CompressController {
     public void downloadUnCompressFile(@PathVariable Long fileMessageId, HttpServletResponse response, HttpServletRequest request) throws Exception {
         /// 将文件进行解压，获取解压之后的字节
         BackupFile fileMessage = backupFileService.getOne(new QueryWrapper<BackupFile>().eq("id", fileMessageId));
+        if(fileMessage.getTargetServerId()!=null) {
+            throw new ServiceException("非本地备份文件无法下载");
+        }
         byte[] bytes = backupFileService.downloadUnCompressFile(fileMessage);
 
         /// 设置response 响应头

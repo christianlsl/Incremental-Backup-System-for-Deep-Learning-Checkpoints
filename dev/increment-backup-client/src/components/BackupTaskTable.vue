@@ -69,7 +69,7 @@
       <div style="padding: 10px">
         <el-pagination background layout="total, sizes, prev, pager, next, jumper" :page-sizes="[10, 20, 30, 40]"
           :total=backupTaskTotal v-model:current-page="backupTaskCurrent" v-model:page-size="backupTaskSize"
-          small="small" @size-change="handleBackTaskSizeChange" @current-change="handleBackTaskCurrentChange" />
+          size="small" @size-change="handleBackTaskSizeChange" @current-change="handleBackTaskCurrentChange" />
       </div>
     </div>
     <!-- 查询数据源 -->

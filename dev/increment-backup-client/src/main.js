@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-import ElementPlus from 'element-plus'
+// import ElementPlus from 'element-plus'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import 'element-plus/dist/index.css'
 import App from './App.vue'
@@ -16,10 +16,10 @@ for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
 
 const router = VueRouter.createRouter({
     // 内部提供了 history 模式的实现。为了简单起见，我们在这里使用 hash 模式。
-    history: VueRouter.createWebHistory(),
+    history: VueRouter.createWebHashHistory(),
     routes, // `routes: routes` 的缩写
 })
 
 app.use(router);
-app.use(ElementPlus)
+// app.use(ElementPlus)
 app.mount('#app')

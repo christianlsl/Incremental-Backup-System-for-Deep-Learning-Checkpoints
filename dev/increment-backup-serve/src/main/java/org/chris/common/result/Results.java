@@ -44,6 +44,12 @@ public final class Results {
                                 .setMessage(BaseErrorCode.SERVICE_ERROR.message());
         }
 
+        public static Result<Void> failure(String errorMessage) {
+                return new Result<Void>()
+                        .setCode(BaseErrorCode.SERVICE_ERROR.code())
+                        .setMessage(errorMessage);
+        }
+
         /**
          * 通过 {@link AbstractException} 构建失败响应
          *

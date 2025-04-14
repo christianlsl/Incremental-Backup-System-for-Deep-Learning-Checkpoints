@@ -97,7 +97,7 @@
       <div style="padding: 10px">
         <el-pagination background layout="total, sizes, prev, pager, next, jumper" :page-sizes="[10, 20, 30, 40]"
           :total=backupTargetTotal v-model:current-page="backupTargetCurrent" v-model:page-size="backupTargetSize"
-          small="small" @size-change="handleBackupTargetSizeChange" @current-change="handleBackupTargetCurrentChange" />
+          size="small" @size-change="handleBackupTargetSizeChange" @current-change="handleBackupTargetCurrentChange" />
       </div>
     </div>
     <!-- 添加或修改备份目标目录 -->

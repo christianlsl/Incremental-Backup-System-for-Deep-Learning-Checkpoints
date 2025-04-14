@@ -21,7 +21,7 @@ export default {
      * 查询正在处理的任务
      * @returns {*}
      */
-    listProcessingFile(){
+    listProcessingFile() {
         return request({
             url: `${apiName}/listProcessingFile`,
             method: "get"
@@ -97,5 +97,21 @@ export default {
             params: requestParam
         })
     },
+
+    /**
+     * 根据backupFileId获取view
+     * @param backupFileId
+     * @returns {*}
+     */
+    getView(backupFileId) {
+        let requestParam = {
+            backupFileId: backupFileId
+        }
+        return request({
+            url: `${apiName}/getView`,
+            method: "get",
+            params: requestParam
+        })
+    }
 
 }

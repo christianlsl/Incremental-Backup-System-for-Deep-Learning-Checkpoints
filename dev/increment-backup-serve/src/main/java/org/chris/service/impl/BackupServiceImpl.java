@@ -614,7 +614,6 @@ public class BackupServiceImpl implements BackupService {
         //通知前端当前文件路径
         BackupTask backupTask = new BackupTask();
         backupTask.setId(backupTaskId);
-        backupTask.setBackupStatus(1);
         backupTask.setCurTargetFilePath(backupSourceFilePath);
         Map<String, Object> dataMap = new HashMap<>();
         dataMap.put("code", WebsocketNoticeEnum.BACKUP_CURFILE.getCode());
@@ -678,7 +677,7 @@ public class BackupServiceImpl implements BackupService {
                     bestBackupTarget.getId(), targetFilePath, 0L, backupTaskId, new Date(), sourceFileLastModified,
                     sourceFileLength, md5str);
             // long start = System.currentTimeMillis();
-            buffer1Process(backupFile, backupFileHistory, backupFileBuffer1, backupFileHistoryBuffer1,
+            buffer1Process(backupTaskId, backupFile, backupFileHistory, backupFileBuffer1, backupFileHistoryBuffer1,
                     isCompress, source, backupSourceFilePath, targetFilePath, bestBackupTarget);
             // System.out.println("备份文件：" + targetFilePath + " 用时：" +
             // (System.currentTimeMillis() - start) + "ms");
@@ -767,13 +766,13 @@ public class BackupServiceImpl implements BackupService {
      * @param backupFile
      * @param backupFileBuffer1
      */
-    private void buffer1Process(BackupFile backupFile, BackupFileHistory backupFileHistory,
+    private void buffer1Process(Long backupTaskId, BackupFile backupFile, BackupFileHistory backupFileHistory,
             List<BackupFile> backupFileBuffer1, List<BackupFileHistory> backupFileHistoryBuffer1,
             int isCompress, BackupSource source, String backupSourceFilePath, String targetFilePath,
             BackupTarget target) {
         // 执行文件备份
         try {
-            execBackupSingleFile(isCompress, source.getSourceChannelSftp(), target.getTargetChannelSftp(),
+            execBackupSingleFile(backupTaskId, isCompress, source.getSourceChannelSftp(), target.getTargetChannelSftp(),
                     backupSourceFilePath, targetFilePath);
             backupFileBuffer1.add(backupFile);
             backupFileHistoryBuffer1.add(backupFileHistory);
@@ -932,7 +931,7 @@ public class BackupServiceImpl implements BackupService {
                     }
 
                     try {
-                        execBackupSingleFile(isCompress, backupSource.getSourceChannelSftp(), targetChannelSftp,
+                        execBackupSingleFile(backupTaskId, isCompress, backupSource.getSourceChannelSftp(), targetChannelSftp,
                                 backupFile.getSourceFilePath(), targetFilePath);
                     } catch (Exception e) {
                         throw new ServerException("备份失败", e);
@@ -1070,12 +1069,16 @@ public class BackupServiceImpl implements BackupService {
     /**
      * 执行 单个文件 的拷贝
      */
-    private void execBackupSingleFile(int isCompress, ChannelSftp sourceChannelSftp, ChannelSftp targetChannelSftp,
+    private void execBackupSingleFile(Long backupTaskId, int isCompress, ChannelSftp sourceChannelSftp, ChannelSftp targetChannelSftp,
             String sourceFilePath, String targetFilePath) throws Exception {
+        //通知前端当前文件路径
+        BackupTask backupTask = new BackupTask();
+        backupTask.setId(backupTaskId);
+        backupTask.setCurTargetFilePath(sourceFilePath);
         Map<String, Object> dataMap = new HashMap<>();
         dataMap.put("code", WebsocketNoticeEnum.BACKUP_CURFILE.getCode());
         dataMap.put("message", WebsocketNoticeEnum.BACKUP_CURFILE.getDetail());
-        dataMap.put("curTargetFilePath", targetFilePath);
+        dataMap.put("backupTask", backupTask);
         webSocketServer.sendMessage(JSON.toJSONString(dataMap), WebSocketServer.usernameAndSessionMap.get("Admin"));
         try {
             if (isCompress == 1) {

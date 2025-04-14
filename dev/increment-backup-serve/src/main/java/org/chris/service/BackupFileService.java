@@ -1,5 +1,6 @@
 package org.chris.service;
 
+import com.jcraft.jsch.ChannelSftp;
 import org.chris.common.page.PageResponse;
 import org.chris.common.result.Result;
 import org.chris.entity.BackupFile;
@@ -51,11 +52,9 @@ public interface BackupFileService extends IService<BackupFile> {
 
     List<BackupFile> listChildrenBySourceIdAndFatherId(Long sourceId, Long fatherId);
 
-    void unCompress(Long fileMessageId);
+    void unCompress(BackupFile fileMessage, ChannelSftp channelSftp);
 
     byte[] downloadUnCompressFile(BackupFile fileMessage);
-
-//    List<BackupFile> selectListBySourceId()
 
     void updateBatchByIdAndSourceId(List<BackupFile> list);
 

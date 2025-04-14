@@ -5,6 +5,7 @@ import org.chris.common.exception.ServiceException;
 import org.chris.common.page.PageResponse;
 import org.chris.common.result.Result;
 import org.chris.common.result.Results;
+import org.chris.common.utils.JSchConnectUtil;
 import org.chris.entity.BackupFile;
 import org.chris.entity.request.BackupFileRequest;
 import org.chris.service.BackupFileService;
@@ -95,8 +96,16 @@ public class FileController {
 
     @GetMapping("/getView")
     public Result getView(@RequestParam("backupFileId") String backupFileId) {
-        return null;
-//        return fileService.getView(filePath);
+        BackupFile backupFile = fileService.getById(backupFileId);
+        if(backupFile.getTargetServerId()==null){
+            fileService.getView(backupFile.getTargetFilePath());
+        } else if (backupFile.getSourceServerId()==null) {
+            fileService.getView(backupFile.getSourceFilePath());
+        }
+        else {
+            return Results.failure("无法分析远程服务器上的文件，请备份至本地");
+        }
+        return Results.success();
     }
 }
 

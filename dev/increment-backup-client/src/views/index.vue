@@ -66,7 +66,8 @@
 
       <div v-if="activeIndex === '10'" class="bodyDiv">
         <div class="table2Div">
-          <FileMessageTree :fileMessageSourceId="fileMessageSourceId"></FileMessageTree>
+          <FileMessageTree :fileMessageSourceId="fileMessageSourceId" :fileMessageBackupName="fileMessageBackupName">
+          </FileMessageTree>
         </div>
       </div>
 
@@ -166,6 +167,8 @@ export default {
       console.log("fileMessageSourceChange");
       this.fileMessageSourceId =
         this.$refs.backupSourceTable.fileMessageSourceId;
+      this.fileMessageBackupName =
+        this.$refs.backupSourceTable.fileMessageBackupName;
       this.activeIndex = "10";
     },
 
@@ -187,7 +190,7 @@ export default {
         console.log("您的浏览器不支持WebSocket协议");
       } else {
         console.log("您的浏览器支持WebSocket协议");
-        let socketUrl = "ws://" + constant.DOMAIN + ":8899/websocket/Admin";
+        let socketUrl = "ws://" + constant.DOMAIN + ":35589" + constant.API_PREFIX + "/websocket/Admin";
         // 开启一个websocket服务
         _this.socket = new WebSocket(socketUrl);
         //打开日志事件
@@ -222,10 +225,11 @@ export default {
             }
           } else if (dataMap.code === 5) {
             let task = dataMap.backupTask;
+            // console.log("task:" + JSON.stringify(task));
             for (let i = 0; i < _this.backupTaskList.length; i++) {
               if (_this.backupTaskList[i].id === task.id) {
                 _this.backupTaskList[i].curTargetFilePath = task.curTargetFilePath;
-                console.log("curTargetFilePath:" + _this.backupTaskList[i].curTargetFilePath);
+                // console.log("curTargetFilePath:" + _this.backupTaskList[i].curTargetFilePath);
                 break;
               }
             }

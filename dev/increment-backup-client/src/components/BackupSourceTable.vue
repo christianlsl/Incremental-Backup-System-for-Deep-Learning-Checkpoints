@@ -99,10 +99,12 @@
                       备份方式
                     </div>
                     <span style="margin-left: 3px">
-                      <span v-if="scope.row.backupType == 0" @click="seeFileMessage(scope.row.id)">
+                      <span v-if="scope.row.backupType == 0"
+                        @click="seeFileMessage(scope.row.id, scope.row.backupName)">
                         数据全部备份到多个目标目录中
                       </span>
-                      <span v-if="scope.row.backupType == 1" @click="seeFileMessage(scope.row.id)">
+                      <span v-if="scope.row.backupType == 1"
+                        @click="seeFileMessage(scope.row.id, scope.row.backupName)">
                         数据分散备份到多个目标目录中
                       </span>
                     </span>
@@ -116,7 +118,7 @@
 
                 <el-tooltip content="查看数据源对应文件结构">
                   <Files style="width: 1.3em; height: 1.3em;color:#4783e5;margin-left: 5px"
-                    @click="seeFileMessage(scope.row.id)" />
+                    @click="seeFileMessage(scope.row.id, scope.row.backupName)" />
                 </el-tooltip>
 
                 <div style="font-size:12px;margin-left: 10px;text-align: center;">
@@ -169,7 +171,7 @@
       <div style="padding: 10px">
         <el-pagination background layout="total, sizes, prev, pager, next, jumper" :page-sizes="[10, 20, 30, 40]"
           :total=backupSourceTotal v-model:current-page="backupSourceCurrent" v-model:page-size="backupSourceSize"
-          small="small" @size-change="handleBackupSourceSizeChange" @current-change="handleBackupSourceCurrentChange" />
+          size="small" @size-change="handleBackupSourceSizeChange" @current-change="handleBackupSourceCurrentChange" />
       </div>
     </div>
     <!-- 添加或修改数据源 -->
@@ -514,10 +516,11 @@ export default {
      * 查看sourceId对应的文件结构
      * @param sourceId
      */
-    seeFileMessage(sourceId) {
+    seeFileMessage(sourceId, backupName) {
       console.log("seeFileMessage：" + sourceId);
       this.fileMessageSourceId = sourceId;
-      this.$emit("fileMessageSourceChange", this.fileMessageSourceId);
+      this.fileMessageBackupName = backupName;
+      this.$emit("fileMessageSourceChange", this.fileMessageSourceId, this.fileMessageBackupName);
     },
 
     truncateString(str, num) {

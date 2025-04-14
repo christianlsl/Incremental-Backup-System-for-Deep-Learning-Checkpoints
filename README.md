@@ -389,6 +389,22 @@ clearBySourceId
 
 
 
+### 模型结构分析模块
+
+基于Netron，支持多种深度学习模型文件格式，包括但不限于：
+
+- ONNX (.onnx)
+- TensorFlow (.pb, .meta, .tflite)
+- Keras (.h5, .keras)
+- Caffe (.caffemodel, .prototxt)
+- PyTorch (.pth, .pt, .pkl)
+- Core ML (.mlmodel)
+- Darknet (.cfg)
+- PaddlePaddle (.pdmodel)
+- TNN (.tnnproto)
+- MXNet (.json, .params)
+- Barracuda (.nn)
+
 ### JSchUtils——SSH工具包
 
 + jsch的sftp(ChannelSftp、Session)是不能在多线程下进行公用的。如果希望在多线程下操作sftp,那么需要对ChannelSftp、Session进行处理，有如下方案：
@@ -533,7 +549,7 @@ backupTargetRoot：目标目录路径
 为了降低用户的使用门槛，系统数据库选用SQLite，因此用户无需安装并配置数据库。此外在将后端打成jar包之前，先整合了前端打包之后的文件，所以最终只需要启动jar包即可启动整个系统
 
 ![输入图片说明](ReadmePicture/image29.png)
-系统启动成功之后，访问`localhost:8899`即可
+系统启动成功之后，访问`localhost:35589`即可
 
 ![输入图片说明](ReadmePicture/30image.png)
 ## MYSQL方式启动

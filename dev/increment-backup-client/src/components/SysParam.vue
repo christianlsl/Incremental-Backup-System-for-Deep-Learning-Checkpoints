@@ -68,7 +68,7 @@
           </el-table>
           <div style="padding: 10px">
             <el-pagination background layout="total, sizes, prev, pager, next, jumper" :page-sizes="[5, 10, 15]"
-              :total=ServerTotal v-model:current-page="ServerCurrent" v-model:page-size="ServerSize" small="small"
+              :total=ServerTotal v-model:current-page="ServerCurrent" v-model:page-size="ServerSize" size="small"
               @size-change="handleServerSizeChange" @current-change="handleServerCurrentChange" />
           </div>
         </el-main>
@@ -499,7 +499,7 @@ export default {
   created() {
     sysParamApi.getByParamName("ignore_file_name").then(res => {
       this.ignoreFileList = res.data;
-      console.log("this.ignoreFileList:" + JSON.stringify(this.ignoreFileList));
+      // console.log("this.ignoreFileList:" + JSON.stringify(this.ignoreFileList));
     })
     sysParamApi.getByParamName("ignore_directory_name").then(res => {
       this.ignoreDirectoryList = res.data;

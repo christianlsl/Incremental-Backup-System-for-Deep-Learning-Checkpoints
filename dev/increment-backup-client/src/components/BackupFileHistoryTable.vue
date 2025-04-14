@@ -38,7 +38,7 @@
       <div style="padding: 10px">
         <el-pagination background layout="total, sizes, prev, pager, next, jumper" :page-sizes="[10, 20, 30, 40]"
           :total=backupFileHistoryTotal v-model:current-page="backupFileHistoryCurrent"
-          v-model:page-size="backupFileHistorySize" small="small" @size-change="handleBackFileHistorySizeChange"
+          v-model:page-size="backupFileHistorySize" size="small" @size-change="handleBackFileHistorySizeChange"
           @current-change="handleBackFileHistoryCurrentChange" />
       </div>
     </div>

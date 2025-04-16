@@ -5,6 +5,11 @@ target/
 config.js
 *.env
 *.pem
+*.exe
+*.log
+*.jar
+incrementBackup-win32-x64/
+jre1.8.0_351/
 pom.xml.tag
 pom.xml.releaseBackup
 pom.xml.versionsBackup

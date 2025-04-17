@@ -22,25 +22,26 @@ spring:
 #    driver-class-name: org.apache.shardingsphere.driver.ShardingSphereDriver
 #    url: jdbc:shardingsphere:classpath:shardingsphere-config.yaml
   # Mysql 用户（不分表）
-#  datasource:
-#    username: root
-#    password: 20011120lsl
-#    url: jdbc:mysql://127.0.0.1:35592/backup?characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&serverTimezone=GMT%2B8
-#    driver-class-name: com.mysql.cj.jdbc.Driver
-#    hikari:
-#      connection-test-query: select 1
-#      connection-timeout: 20000
-#      idle-timeout: 300000
-#      maximum-pool-size: 5
-#      minimum-idle: 5
-  # SQLite 用户
   datasource:
-    driver-class-name: org.sqlite.JDBC
-    url: jdbc:sqlite::resource:static/sqlite/increment-backup.db
-    username:
-    password:
+    username: root
+    password: 2001@Lsl
+#    url: jdbc:mysql://127.0.0.1:35592/backup?characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&serverTimezone=GMT%2B8
+    url: jdbc:mysql://47.96.125.121:3306/backup?characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&serverTimezone=GMT%2B8
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-test-query: select 1
+      connection-timeout: 20000
+      idle-timeout: 300000
+      maximum-pool-size: 5
+      minimum-idle: 5
+  # SQLite 用户
+#  datasource:
+#    driver-class-name: org.sqlite.JDBC
+#    url: jdbc:sqlite::resource:static/sqlite/increment-backup.db
+#    username:
+#    password:
 fastapi:
-  base-url: "http://127.0.0.1:8000"
+  base-url: "http://127.0.0.1:35592"
 
 # 线程池设置
 ibs:

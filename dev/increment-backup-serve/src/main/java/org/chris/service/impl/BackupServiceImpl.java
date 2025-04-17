@@ -135,7 +135,7 @@ public class BackupServiceImpl implements BackupService {
         BackupTask backupTask = new BackupTask(backupSource.getRemoteServerId(), backupSource.getRootPath(),
                 targetRootPath,
                 1, 0, 1L, 0L,
-                0, "0.0", "0.0","------", 0L, new Date());
+                0, "0.0", "0.0", "------", 0L, new Date());
         backupTaskService.save(backupTask);
         Map<String, Object> dataMap = new HashMap<>();
         dataMap.put("code", WebsocketNoticeEnum.BACKUP_START.getCode());
@@ -164,7 +164,8 @@ public class BackupServiceImpl implements BackupService {
         QueryWrapper<BackupFile> backupFileQueryWrapper = new QueryWrapper<BackupFile>()
                 .eq("backup_source_id", backupSource.getId())
                 .eq("father_id", 0L)
-                .select("id", "backup_source_id", "source_file_path", "target_file_path", "file_name", "backup_num",
+                .select("id", "backup_source_id", "backup_target_id", "source_file_path", "target_file_path",
+                        "file_name", "backup_num",
                         "source_server_id",
                         "target_server_id");
         if (backupSource.getBackupType() == 0) {
@@ -276,7 +277,7 @@ public class BackupServiceImpl implements BackupService {
         if (backupFileList != null) {
             // 存储数据源中存在的文件的名称
             for (BackupFile backupFile : backupFileList) {
-                fileIdNameAndBackupFileMap.put(backupFile.getBackupSourceId()
+                fileIdNameAndBackupFileMap.put(backupFile.getBackupSourceId() + backupFile.getBackupTargetId()
                         + backupFile.getFileName(), backupFile);
             }
         }
@@ -326,7 +327,8 @@ public class BackupServiceImpl implements BackupService {
                 String targetFilePath = bestBackupTarget.getTargetRootPath() + '/' + middlePath + file.getName();
 
                 // 查询备份文件数据表是否已经包含这个记录
-                BackupFile backupFile = fileIdNameAndBackupFileMap.get(backupSource.getId() + file.getName());
+                BackupFile backupFile = fileIdNameAndBackupFileMap
+                        .get(backupSource.getId() + bestBackupTarget.getId() + file.getName());
                 Long curBackupFileId = backupFile == null ? null : backupFile.getId();
 
                 if (bestBackupTarget.getIsRemote()) {
@@ -381,9 +383,9 @@ public class BackupServiceImpl implements BackupService {
                             fileIdNameAndBackupFileMap, backupFileBuffer1, backupFileHistoryBuffer1,
                             backupFileBuffer2, backupFileHistoryBuffer2);
                 } catch (SQLException | IOException | JSchException | InterruptedException e) {
-                    throw new ServiceException("单文件备份失败"+e.getMessage(), e);
+                    throw new ServiceException("单文件备份失败" + e.getMessage(), e);
                 } catch (Exception e) {
-                    throw new ServiceException("单文件备份失败"+e.getMessage(), e);
+                    throw new ServiceException("单文件备份失败" + e.getMessage(), e);
                 }
             }
         }
@@ -409,7 +411,7 @@ public class BackupServiceImpl implements BackupService {
         if (backupFileList != null) {
             // 存储数据源中存在的文件的名称
             for (BackupFile backupFile : backupFileList) {
-                fileIdNameAndBackupFileMap.put(backupFile.getBackupSourceId()
+                fileIdNameAndBackupFileMap.put(backupFile.getBackupSourceId() + backupFile.getBackupTargetId()
                         + backupFile.getFileName(), backupFile);
             }
         }
@@ -457,18 +459,23 @@ public class BackupServiceImpl implements BackupService {
                     // backupStatistic.totalBackupFileNum--;
                     continue;
                 }
+                BackupFile backupFile = null;
                 BackupTarget bestBackupTarget = null;
                 if (backupSource.getBackupType() == 1) {
                     // --if-- 分散备份
                     // 获取一个最优备份目标目录，可能位于remoteServer
                     bestBackupTarget = getBestBackupTarget(fileSize, targetList);
+                    backupFile = backupFileService.getOne(new QueryWrapper<BackupFile>()
+                            .eq("backup_source_id", backupSource.getId()).eq("file_name", file.getFilename()));
                 } else {
                     bestBackupTarget = backupTarget;
+                    backupFile = fileIdNameAndBackupFileMap
+                            .get(backupSource.getId() + bestBackupTarget.getId() + file.getFilename());
                 }
                 String targetFilePath = bestBackupTarget.getTargetRootPath() + '/' + middlePath + file.getFilename();
 
                 // 查询备份文件数据表是否已经包含这个记录
-                BackupFile backupFile = fileIdNameAndBackupFileMap.get(backupSource.getId() + file.getFilename());
+
                 Long curBackupFileId = backupFile == null ? null : backupFile.getId();
 
                 if (bestBackupTarget.getIsRemote()) {
@@ -526,9 +533,9 @@ public class BackupServiceImpl implements BackupService {
                             fileIdNameAndBackupFileMap, backupFileBuffer1, backupFileHistoryBuffer1,
                             backupFileBuffer2, backupFileHistoryBuffer2);
                 } catch (SQLException | IOException | JSchException | InterruptedException e) {
-                    throw new ServiceException("单文件备份失败"+e.getMessage(), e);
+                    throw new ServiceException("单文件备份失败" + e.getMessage(), e);
                 } catch (Exception e) {
-                    throw new ServiceException("单文件备份失败"+e.getMessage(), e);
+                    throw new ServiceException("单文件备份失败" + e.getMessage(), e);
                 }
             }
         }
@@ -611,7 +618,7 @@ public class BackupServiceImpl implements BackupService {
         long sourceFileLength = 0;
         long sourceFileLastModified = 0;
 
-        //通知前端当前文件路径
+        // 通知前端当前文件路径
         BackupTask backupTask = new BackupTask();
         backupTask.setId(backupTaskId);
         backupTask.setCurTargetFilePath(backupSourceFilePath);
@@ -621,7 +628,7 @@ public class BackupServiceImpl implements BackupService {
         dataMap.put("backupTask", backupTask);
         webSocketServer.sendMessage(JSON.toJSONString(dataMap), WebSocketServer.usernameAndSessionMap.get("Admin"));
 
-//        System.out.println(backupSourceFilePath);
+        // System.out.println(backupSourceFilePath);
         if (source.getIsRemote()) {
             ChannelSftp sourceChannelSftp = source.getSourceChannelSftp();
             SftpATTRS attrs = sourceChannelSftp.stat(backupSourceFilePath);
@@ -632,22 +639,23 @@ public class BackupServiceImpl implements BackupService {
             sourceFileLastModified = backupSourceFile.lastModified();
             sourceFileLength = backupSourceFile.length();
         }
-        // 获取源文件
-
-        // if (!backupSourceFile.exists()) {
-        // int temp = 0;
-        // }
-        // Long targetId = source.getBackupType() == 0 ? target.getId() : 0;
-        if (fileIdNameAndBackupFileMap.get(source.getId() + sourceFileName) == null) {
+        // 直接从字典中获取
+        BackupFile backupFileInDatabase = null;
+        BackupTarget bestBackupTarget = null;
+        if (source.getBackupType() == 1) {
+            // --if-- 分散备份
+            // 获取一个最优备份目标目录，可能位于remoteServer
+            bestBackupTarget = getBestBackupTarget(sourceFileLength, targetList);
+            backupFileInDatabase = backupFileService.getOne(new QueryWrapper<BackupFile>()
+                    .eq("backup_source_id", source.getId()).eq("file_name", sourceFileName));
+        } else {
+            bestBackupTarget = target;
+            backupFileInDatabase = fileIdNameAndBackupFileMap.get(source.getId() + bestBackupTarget.getId()
+                    + sourceFileName);
+        }
+        if (backupFileInDatabase == null) {
             // --if-- 文件还没有备份过，将其插入到数据库中，并取出id
-            BackupTarget bestBackupTarget = null;
-            if (source.getBackupType() == 1) {
-                // --if-- 分散备份
-                // 获取一个最优备份目标目录，可能位于remoteServer
-                bestBackupTarget = getBestBackupTarget(sourceFileLength, targetList);
-            } else {
-                bestBackupTarget = target;
-            }
+
             // 获取备份目标路径
             String targetFilePath = bestBackupTarget.getTargetRootPath() + '/' + middlePath + sourceFileName;
 
@@ -671,6 +679,18 @@ public class BackupServiceImpl implements BackupService {
                     md5str = DigestUtil.md5Hex(sourceFileInputStream);
                 }
             }
+            // 检查文件夹是否存在，并创建
+            if (!bestBackupTarget.getIsRemote()) {
+                int index = Math.max(targetFilePath.lastIndexOf('/'), targetFilePath.lastIndexOf('\\'));
+                String dirPath = targetFilePath.substring(0, index);
+                File dir = new File(dirPath);
+                if (!dir.exists()) {
+                    dir.mkdirs();
+                }
+            } else {
+                JSchConnectUtil.mkdirs(bestBackupTarget.getTargetChannelSftp(), targetFilePath.substring(0,
+                        Math.max(targetFilePath.lastIndexOf('/'), targetFilePath.lastIndexOf('\\'))));
+            }
 
             // backupFileId 待定，还不是准确的
             BackupFileHistory backupFileHistory = constructBackupFileHistory(backupSourceFilePath, source.getId(),
@@ -682,9 +702,6 @@ public class BackupServiceImpl implements BackupService {
             // System.out.println("备份文件：" + targetFilePath + " 用时：" +
             // (System.currentTimeMillis() - start) + "ms");
         } else {
-            // 直接从字典中获取
-            BackupFile backupFileInDatabase = fileIdNameAndBackupFileMap.get(source.getId()
-                    + sourceFileName);
             addToBuffer2(backupTaskId,
                     source, backupFileInDatabase,
                     backupFileBuffer2, backupFileHistoryBuffer2);
@@ -708,7 +725,7 @@ public class BackupServiceImpl implements BackupService {
             backupTask.setTotalByteNum(backupStatistic.totalBackupByteNum);
             backupTask.setFinishFileNum(backupStatistic.finishBackupFileNum);
             backupTask.setFinishByteNum(backupStatistic.finishBackupByteNum);
-//            backupTask.setCurTargetFilePath(backupSourceFilePath);
+            // backupTask.setCurTargetFilePath(backupSourceFilePath);
             backupTask.setBackupTime(curTime - taskBackupStartTime.getTime());
             backupTaskService.updateById(backupTask);
             backupTask.setBackupSourceRoot(source.getRootPath());
@@ -720,7 +737,7 @@ public class BackupServiceImpl implements BackupService {
             backupTask.setCreateTime(taskBackupStartTime);
             setProgress(backupTask);
             // log.info("发送任务消息，通知前端备份进度变化");
-//            Map<String, Object> dataMap = new HashMap<>();
+            // Map<String, Object> dataMap = new HashMap<>();
             dataMap.clear();
             dataMap.put("code", WebsocketNoticeEnum.BACKUP_PROCESS.getCode());
             dataMap.put("message", WebsocketNoticeEnum.BACKUP_PROCESS.getDetail());
@@ -913,25 +930,20 @@ public class BackupServiceImpl implements BackupService {
                 try {
                     // 检查目标目录的文件对应的目录是否存在，不存在则创建（有可能文件被备份到目标目录之后，目标目录的文件夹被删除）
                     if (backupFile.getTargetServerId() == null) {
-                        int index = targetFilePath.lastIndexOf('/');
-                        // if (index == -1) {
-                        // if (File.separator.equals("/")) {
-                        // index = targetFilePath.lastIndexOf("\\");
-                        // } else {
-                        // index = targetFilePath.lastIndexOf("/");
-                        // }
-                        // }
+                        int index = Math.max(targetFilePath.lastIndexOf('/'), targetFilePath.lastIndexOf('\\'));
                         String dirPath = targetFilePath.substring(0, index);
                         File dir = new File(dirPath);
                         if (!dir.exists()) {
                             dir.mkdirs();
                         }
                     } else {
-                        JSchConnectUtil.mkdirs(targetChannelSftp, targetFilePath);
+                        JSchConnectUtil.mkdirs(targetChannelSftp, targetFilePath.substring(0,
+                                Math.max(targetFilePath.lastIndexOf('/'), targetFilePath.lastIndexOf('\\'))));
                     }
 
                     try {
-                        execBackupSingleFile(backupTaskId, isCompress, backupSource.getSourceChannelSftp(), targetChannelSftp,
+                        execBackupSingleFile(backupTaskId, isCompress, backupSource.getSourceChannelSftp(),
+                                targetChannelSftp,
                                 backupFile.getSourceFilePath(), targetFilePath);
                     } catch (Exception e) {
                         throw new ServerException("备份失败", e);
@@ -1069,9 +1081,10 @@ public class BackupServiceImpl implements BackupService {
     /**
      * 执行 单个文件 的拷贝
      */
-    private void execBackupSingleFile(Long backupTaskId, int isCompress, ChannelSftp sourceChannelSftp, ChannelSftp targetChannelSftp,
+    private void execBackupSingleFile(Long backupTaskId, int isCompress, ChannelSftp sourceChannelSftp,
+            ChannelSftp targetChannelSftp,
             String sourceFilePath, String targetFilePath) throws Exception {
-        //通知前端当前文件路径
+        // 通知前端当前文件路径
         BackupTask backupTask = new BackupTask();
         backupTask.setId(backupTaskId);
         backupTask.setCurTargetFilePath(sourceFilePath);
@@ -1087,7 +1100,7 @@ public class BackupServiceImpl implements BackupService {
                     if (targetChannelSftp == null) {
                         GzipCompressUtil.compressFile(new File(sourceFilePath), targetFilePath);
                     } else {
-                        JSchConnectUtil.uploadFile(targetChannelSftp, targetFilePath, sourceFilePath, null);
+                        JSchConnectUtil.uploadFile(targetChannelSftp, targetFilePath, sourceFilePath);
                         JSchConnectUtil.compressOnServer(targetChannelSftp, targetFilePath);
                     }
                 } else {
@@ -1105,7 +1118,7 @@ public class BackupServiceImpl implements BackupService {
                     if (targetChannelSftp == null) {
                         backupWithFileChannel(new File(sourceFilePath), new File(targetFilePath));
                     } else {
-                        JSchConnectUtil.uploadFile(targetChannelSftp, targetFilePath, sourceFilePath, null);
+                        JSchConnectUtil.uploadFile(targetChannelSftp, targetFilePath, sourceFilePath);
                     }
                 } else {
                     if (targetChannelSftp == null) {

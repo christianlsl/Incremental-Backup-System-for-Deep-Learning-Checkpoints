@@ -78,6 +78,16 @@
             , 1) >= id
             limit #{request.size}
     </select>
+    <delete id="deleteBackupFileBySourceId">
+        delete 
+        from backup_file
+        where backup_source_id = #{backupSourceId}
+    </delete>
+    <delete id="deleteBackupFileByTargetId">
+        delete
+        from backup_file
+        where backup_source_id = #{backupTargetId}
+    </delete>
     <select id="selectID" resultType="java.lang.Long">
         select id
         from backup_file

@@ -179,8 +179,8 @@
       <el-form :model="addOrUpdateBackupSourceForm">
         <el-form-item label="数据源类型" :label-width="110" required>
           <el-radio-group v-model="addOrUpdateBackupSourceForm.isRemote">
-            <el-radio-button label="false">本地</el-radio-button>
-            <el-radio-button label="true">服务器</el-radio-button>
+            <el-radio-button value="false">本地</el-radio-button>
+            <el-radio-button value="true">服务器</el-radio-button>
           </el-radio-group>
         </el-form-item>
         <el-form-item v-if="addOrUpdateBackupSourceForm.isRemote == 'true'" label="服务器地址" :label-width="110">
@@ -210,7 +210,7 @@
         </el-form-item>
         <el-form-item label="是 否 压 缩" :label-width="110">
           <el-radio-group v-model="addOrUpdateBackupSourceForm.isCompress" class="ml-4">
-            <el-radio v-for="item in isCompressOptions" :label="item.value" size="default">{{ item.label }}</el-radio>
+            <el-radio v-for="item in isCompressOptions" :value="item.value" size="default">{{ item.label }}</el-radio>
           </el-radio-group>
         </el-form-item>
 
@@ -386,7 +386,7 @@ export default {
           // 情况表单
           this.addOrUpdateBackupSourceForm = {};
           ElMessage({
-            message: "修改成功",
+            message: "修改成功，并已删除与该数据源相关的备份文件",
             type: 'success',
             duration: 2 * 1000
           })

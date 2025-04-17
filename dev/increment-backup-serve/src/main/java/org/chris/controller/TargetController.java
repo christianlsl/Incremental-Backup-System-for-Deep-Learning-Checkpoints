@@ -5,12 +5,13 @@ import org.chris.common.result.Result;
 import org.chris.common.result.Results;
 import org.chris.entity.BackupTarget;
 import org.chris.entity.request.BackupTargetRequest;
+import org.chris.mapper.BackupTargetMapper;
+import org.chris.service.BackupFileService;
 import org.chris.service.BackupTargetService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
 
 @RestController
 @RequestMapping("/target")
@@ -18,6 +19,9 @@ public class TargetController {
 
     @Autowired
     private BackupTargetService targetService;
+
+    @Autowired
+    private BackupFileService backupFileService;
 
     /**
      * 增添数据
@@ -42,6 +46,9 @@ public class TargetController {
      */
     @PostMapping("/removeByIds")
     public Result removeByIds(@RequestBody List<Long> idList) {
+        for (Long id : idList) {
+            backupFileService.deleteBackupFileByTargetId(id);
+        }
         targetService.removeByIds(idList);
         return Results.success();
     }
@@ -51,6 +58,7 @@ public class TargetController {
      */
     @PostMapping("/update")
     public Result update(@RequestBody BackupTarget target) {
+        targetService.checkTargetRelevant(target);
         targetService.updateTargetById(target);
         return Results.success();
     }
@@ -66,4 +74,3 @@ public class TargetController {
         return Results.success(targetService.getById(id));
     }
 }
-

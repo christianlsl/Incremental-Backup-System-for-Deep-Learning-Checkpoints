@@ -15,4 +15,6 @@ public interface BackupTargetService extends IService<BackupTarget> {
     void updateTargetById(BackupTarget target);
 
     void saveTarget(BackupTarget target);
+
+    void checkTargetRelevant(BackupTarget target);
 }

@@ -1,6 +1,7 @@
 package org.chris.service;
 
 import com.jcraft.jsch.ChannelSftp;
+import org.apache.ibatis.annotations.Param;
 import org.chris.common.page.PageResponse;
 import org.chris.common.result.Result;
 import org.chris.entity.BackupFile;
@@ -58,6 +59,10 @@ public interface BackupFileService extends IService<BackupFile> {
 
     void updateBatchByIdAndSourceId(List<BackupFile> list);
 
-    Result getView(String filePath);
+    void deleteBackupFileBySourceId(long backupSourceId);
+
+    void deleteBackupFileByTargetId(long backupTargetId);
+
+    Boolean getView(String filePath);
 
 }

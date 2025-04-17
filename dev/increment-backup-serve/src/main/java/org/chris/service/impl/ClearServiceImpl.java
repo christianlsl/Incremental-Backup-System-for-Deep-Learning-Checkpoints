@@ -332,7 +332,7 @@ public class ClearServiceImpl implements ClearService {
             if (backupFile.getTargetServerId() != null) {
                 ChannelSftp channelSftp = JSchConnectUtil.getChannelSftp(backupFile.getTargetServerId());
                 if (JSchConnectUtil.exists(backupFile.getTargetFilePath(), channelSftp)) {
-                    JSchConnectUtil.safeDelete(backupFile.getTargetFilePath(), channelSftp);
+                    JSchConnectUtil.safeDelete(backupFile.getTargetFilePath(), channelSftp, clearStatistic);
                 }
             } else {
                 File removeFile = new File(backupFile.getTargetFilePath());

@@ -17,4 +17,6 @@ public interface BackupSourceService extends IService<BackupSource> {
     void updateSourceById(BackupSource source);
 
     void updateBackupNum(Long sourceId);
+
+    void checkSourceRelevant(BackupSource source);
 }

@@ -59,7 +59,7 @@ public class BackupFileServiceImpl extends ServiceImpl<BackupFileMapper, BackupF
             queryWrapper.eq("backup_target_id", request.getBackupTargetId());
         }
         if (!StringUtils.isEmpty(request.getSourceFilePath())) {
-            queryWrapper.like("source_file_path", request.getSourceFilePath());
+            queryWrapper.like("source_file_path", "%" + request.getSourceFilePath() + "%");
         }
         if (!StringUtils.isEmpty(request.getTargetFilePath())) {
             queryWrapper.like("target_file_path", request.getTargetFilePath());
@@ -81,7 +81,7 @@ public class BackupFileServiceImpl extends ServiceImpl<BackupFileMapper, BackupF
             queryWrapper.eq("backup_target_id", request.getBackupTargetId());
         }
         if (!StringUtils.isEmpty(request.getSourceFilePath())) {
-            queryWrapper.like("source_file_path", request.getSourceFilePath());
+            queryWrapper.like("source_file_path", "%" + request.getSourceFilePath() + "%");
         }
         if (!StringUtils.isEmpty(request.getTargetFilePath())) {
             queryWrapper.like("target_file_path", request.getTargetFilePath());
@@ -111,6 +111,9 @@ public class BackupFileServiceImpl extends ServiceImpl<BackupFileMapper, BackupF
         request.setOffset((request.getCurrent() - 1) * request.getSize());
         Long idByOffset = baseMapper.selectIDByOffset((request.getCurrent() - 1) * request.getSize());
         QueryWrapper<BackupFile> queryWrapper = new QueryWrapper<>();
+        if (request.getFileName() != null) {
+            queryWrapper.like("file_name", "%" + request.getFileName() + "%");
+        }
         if (request.getBackupSourceId() != null) {
             queryWrapper.eq("backup_source_id", request.getBackupSourceId());
         }
@@ -118,10 +121,10 @@ public class BackupFileServiceImpl extends ServiceImpl<BackupFileMapper, BackupF
             queryWrapper.eq("backup_target_id", request.getBackupTargetId());
         }
         if (!StringUtils.isEmpty(request.getSourceFilePath())) {
-            queryWrapper.like("source_file_path", request.getSourceFilePath());
+            queryWrapper.like("source_file_path", "%" + request.getSourceFilePath() + "%");
         }
         if (!StringUtils.isEmpty(request.getTargetFilePath())) {
-            queryWrapper.like("target_file_path", request.getTargetFilePath());
+            queryWrapper.like("target_file_path", "%" + request.getTargetFilePath() + "%");
         }
         queryWrapper.orderByDesc("id");
         queryWrapper.le("id", idByOffset);
@@ -252,23 +255,23 @@ public class BackupFileServiceImpl extends ServiceImpl<BackupFileMapper, BackupF
     }
 
     @Override
-    public Result getView(String filePath) {
+    public void deleteBackupFileBySourceId(long backupSourceId) {
+        baseMapper.deleteBackupFileBySourceId(backupSourceId);
+    }
+
+    @Override
+    public void deleteBackupFileByTargetId(long backupTargetId) {
+        baseMapper.deleteBackupFileByTargetId(backupTargetId);
+    }
+
+    @Override
+    public Boolean getView(String filePath) {
         try {
-            // 对文件路径进行URL编码
-            String encodedPath = UriUtils.encodePath(filePath, StandardCharsets.UTF_8);
-
-            // 发送GET请求
-            Result result = fastApiWebClient.get()
-                    .uri("/getView/{file_path}", encodedPath)
-                    .retrieve()
-                    .bodyToMono(Result.class)
-                    .block(); // 阻塞等待响应
-
-            if (result.isSuccess()) {
-                return Results.success();
-            } else {
-                return Results.failure();
+            File file = new File(filePath);
+            if (!file.exists()) {
+                throw new ClientException("本地文件不存在！");
             }
+            return true;
         } catch (Exception e) {
             throw new ServiceException("文件分析失败：" + e.getMessage());
         }

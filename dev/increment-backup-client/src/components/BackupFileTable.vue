@@ -76,6 +76,9 @@
     <!-- 查询数据源 -->
     <el-dialog v-model="searchBackupFileDialogVisible" title="请输入要查询的字段，不需要查询的可以空着" width="30%">
       <el-form :model="searchBackupFileForm">
+        <el-form-item label="文件名" :label-width="110">
+          <el-input v-model="searchBackupFileForm.fileName" autocomplete="off" />
+        </el-form-item>
         <el-form-item label="数据源ID" :label-width="110">
           <el-input v-model="searchBackupFileForm.backupSourceId" autocomplete="off" />
         </el-form-item>

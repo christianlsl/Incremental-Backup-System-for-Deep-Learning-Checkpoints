@@ -8,7 +8,10 @@ import java.util.Date;
 
 @Data
 public class BackupFileRequest extends PageRequest implements Serializable {
-
+    /**
+     * 文件名
+     */
+    private String fileName;
     /**
      * 属于哪个数据源
      */

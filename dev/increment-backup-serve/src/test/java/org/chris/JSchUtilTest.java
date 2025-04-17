@@ -53,12 +53,11 @@ public class JSchUtilTest {
     }
     @Test
     public void testUpload() throws JSchException, SftpException, IOException {
-        JSchConnectUtil.uploadFile(channelSftp, "/home/admin/CaptainOCR/requirements.txt", "F:/backup_test/requirements.txt",
-                "increment-backup.sql");
+        JSchConnectUtil.uploadFile(channelSftp, "/home/admin/CaptainOCR/ttest/requirements.txt", "F:/backup_test/test/README.md");
     }
 
     @Test
-    public void testTransfer() throws JSchException, SftpException, IOException {
+    public void testTransfer() throws Exception {
         JSchConnectUtil.transfer(channelSftp, channelSftp, "/home/admin/CaptainOCR/requirements.txt", "/home/admin/test_target/requirements.txt");
     }
 

@@ -6,6 +6,7 @@ import org.chris.common.exception.ClientException;
 import org.chris.common.exception.ServiceException;
 import org.chris.entity.BackupSource;
 import org.chris.entity.BackupTarget;
+import org.chris.entity.ClearStatistic;
 import org.chris.entity.RemoteServer;
 import org.chris.entity.request.RemoteServerRequest;
 import org.chris.service.RemoteServerService;
@@ -58,7 +59,7 @@ public class JSchConnectUtil {
             config.put("StrictHostKeyChecking", "no");
             session.setConfig(config);
             // 设置连接超时时间（s/秒）
-//            session.setTimeout(300);
+            // session.setTimeout(300);
             session.connect();
             // 会话层保活
             session.setServerAliveInterval(30000);
@@ -93,7 +94,7 @@ public class JSchConnectUtil {
             config.put("StrictHostKeyChecking", "no");
             session.setConfig(config);
             // 设置连接超时时间（s/秒）
-//            session.setTimeout(300);
+            // session.setTimeout(300);
             session.connect();
             // 会话层保活
             session.setServerAliveInterval(30000);
@@ -154,7 +155,7 @@ public class JSchConnectUtil {
         FileOutputStream outputStream = null;
         channelLock.lock();
         try {
-            channelSftp.chmod(511,remotePath);
+            channelSftp.chmod(511, remotePath);
             inputStream = channelSftp.get(remotePath, (SftpProgressMonitor) null);
             outputStream = new FileOutputStream(localFilePath);
             byte[] buffer = new byte[1024];
@@ -163,7 +164,7 @@ public class JSchConnectUtil {
                 outputStream.write(buffer, 0, readCount);
             }
         } catch (SftpException | IOException e) {
-            throw new ServiceException(remotePath+"download to:"+localFilePath+", failed",e);
+            throw new ServiceException(remotePath + "download to:" + localFilePath + ", failed", e);
         } finally {
             channelLock.unlock();
             try {
@@ -183,30 +184,29 @@ public class JSchConnectUtil {
      * 上传文件到SFTP服务器
      *
      * @param channel       已建立的SFTP会话
-     * @param remotePath    远程目录路径（可为空，表示使用当前目录）
+     * @param remotePath    远程文件路径
      * @param localFilePath 本地文件完整路径
-     * @param fileName      远程文件名（如为空则使用本地文件名）
      */
-    public static void uploadFile(ChannelSftp channel, String remotePath, String localFilePath, String fileName) {
+    public static void uploadFile(ChannelSftp channel, String remotePath, String localFilePath) {
         InputStream inputStream = null;
         channelLock.lock();
         try {
             // 处理远程路径
             if (StringUtils.isNotBlank(remotePath)) {
-                mkdirs(channel, remotePath);
-                channel.cd(remotePath);
+                // 去除最后的分隔符和文件名，只保留目录路径
+                String remoteDir = remotePath.substring(0,
+                        Math.max(remotePath.lastIndexOf('/'), remotePath.lastIndexOf('\\')));
+                mkdirs(channel, remoteDir);
+                channel.cd(remoteDir);
             }
 
-            // 3. 确定远程文件名
-            String remoteFileName = StringUtils.isBlank(fileName)
-                    ? localFilePath.substring(localFilePath.lastIndexOf("/") + 1)
-                    : fileName;
-            channel.chmod(511,remotePath);
-            // 4. 上传文件
+            //上传文件
             inputStream = new FileInputStream(localFilePath);
-            channel.put(inputStream, remoteFileName);
+            channel.put(inputStream, remotePath);
+            channel.chmod(511, remotePath);
+
         } catch (SftpException e) {
-            throw new ServiceException(localFilePath+"upload to:"+remotePath+", failed",e);
+            throw new ServiceException(localFilePath + "upload to:" + remotePath + ", failed", e);
         } catch (FileNotFoundException e) {
             throw new RuntimeException("本地文件未找到: " + localFilePath, e);
         } finally {
@@ -222,44 +222,76 @@ public class JSchConnectUtil {
     }
 
     public static void transfer(ChannelSftp srcChannel, ChannelSftp destChannel, String srcFilePath,
-            String destFilePath) {
-        // 使用锁保证线程安全
+            String destFilePath) throws Exception {
+        if (isSameServer(srcChannel, destChannel)) {
+            // 同一服务器，直接复制
+            transferOnSameServer(srcChannel, srcFilePath, destFilePath, true);
+        } else {
+            channelLock.lock();
+            try (InputStream in = srcChannel.get(srcFilePath)) {
+                // 直接流式传输，避免内存管道
+                destChannel.put(in, destFilePath, ChannelSftp.OVERWRITE);
+                destChannel.chmod(511, destFilePath);
+            } catch (Exception e) {
+                throw new ServiceException("srcInputStream获取失败",e);
+            } finally {
+                channelLock.unlock();
+            }
+        }
+
+    }
+    public static void transferOnSameServer(
+            ChannelSftp channelSftp,  // 只需要一个 ChannelSftp
+            String srcFilePath,
+            String destFilePath,
+            boolean overwrite
+    ) throws Exception {
         channelLock.lock();
         try {
-            srcChannel.chmod(511,srcFilePath);
-            destChannel.chmod(511,destFilePath);
-            // 3. 创建内存中转管道
-            PipedInputStream pipedIn = new PipedInputStream();
-            PipedOutputStream pipedOut = new PipedOutputStream(pipedIn);
+            ChannelExec channelExec = (ChannelExec) channelSftp.getSession().openChannel("exec");
 
-            // 4. 启动传输线程
-            new Thread(() -> {
-                try {
-                    srcChannel.get(srcFilePath, pipedOut);
-                    pipedOut.close(); // 传输完成关闭管道
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }).start();
-            try {
-                // 5. 接收文件到目标服务器
-                destChannel.put(pipedIn, destFilePath, ChannelSftp.OVERWRITE);
-            }catch (Exception e) {
-                throw new ServiceException(srcFilePath+"transfer to:"+destFilePath+", failed",e);
+            // 使用cp命令复制
+            String command = overwrite
+                    ? "cp -f " + srcFilePath + " " + destFilePath  // 强制覆盖
+                    : "cp " + srcFilePath + " " + destFilePath;    // 不覆盖
+
+            channelExec.setCommand(command);
+            channelExec.connect();
+
+            // 等待命令执行完成
+            while (!channelExec.isClosed()) {
+                Thread.sleep(100);
             }
-            try {
-                if (pipedIn != null)
-                    pipedIn.close();
-            } catch (IOException e) {
-                throw new ServiceException("关闭管道输入流失败: " + e.getMessage());
+
+            int exitStatus = channelExec.getExitStatus();
+            channelExec.disconnect();
+
+            if (exitStatus != 0) {
+                throw new Exception("服务器端文件传输失败，退出码: " + exitStatus);
             }
-        } catch (IOException e) {
-            throw new ServiceException("创建管道失败", e);
-        } catch (SftpException e) {
-            throw new ServiceException("transfer：SFTP操作失败",e);
+
+            // 可选：修改目标文件权限
+            channelSftp.chmod(511, destFilePath);
         } finally {
             channelLock.unlock();
         }
+    }
+    public static boolean isSameServer(ChannelSftp ch1, ChannelSftp ch2) throws Exception {
+        if (ch1 == null || ch2 == null) {
+            return false;
+        }
+
+        Session session1 = ch1.getSession();
+        Session session2 = ch2.getSession();
+
+        if (session1 == null || session2 == null) {
+            return false;
+        }
+
+        // 比较主机、端口、用户名
+        return session1.getHost().equals(session2.getHost())
+                && session1.getPort() == session2.getPort()
+                && session1.getUserName().equals(session2.getUserName());
     }
 
     public static boolean exists(String remotePath, ChannelSftp channelSftp) {
@@ -335,7 +367,8 @@ public class JSchConnectUtil {
     /**
      * 递归删除目录文件
      */
-    public static void safeDelete(String remotePath, ChannelSftp sftp) throws SftpException {
+    public static void safeDelete(String remotePath, ChannelSftp sftp, ClearStatistic clearStatistic)
+            throws SftpException {
         channelLock.lock();
         try {
             SftpATTRS attrs = sftp.lstat(remotePath);
@@ -346,7 +379,7 @@ public class JSchConnectUtil {
                 for (ChannelSftp.LsEntry entry : files) {
                     if (!entry.getFilename().equals(".") && !entry.getFilename().equals("..")) {
                         String newPath = remotePath + "/" + entry.getFilename();
-                        safeDelete(newPath, sftp);
+                        safeDelete(newPath, sftp, clearStatistic);
                     }
                 }
                 // 删除空目录
@@ -355,6 +388,7 @@ public class JSchConnectUtil {
                 // 删除文件
                 sftp.rm(remotePath);
             }
+            clearStatistic.finishDeleteFileNum++;
         } catch (SftpException e) {
             if (e.id != ChannelSftp.SSH_FX_NO_SUCH_FILE) {
                 throw new ServiceException("删除文件出现错误： ", e); // 忽略文件不存在的错误
@@ -467,9 +501,9 @@ public class JSchConnectUtil {
                 throw new ServiceException("服务器端解压失败，退出码: " + exitStatus);
             }
         } catch (JSchException e) {
-            throw new ServiceException("服务器端解压失败 "+e.getMessage());
+            throw new ServiceException("服务器端解压失败 " + e.getMessage());
         } catch (InterruptedException e) {
-            throw new ServiceException("服务器端解压失败 "+e.getMessage());
+            throw new ServiceException("服务器端解压失败 " + e.getMessage());
         } finally {
             sessionLock.unlock();
         }

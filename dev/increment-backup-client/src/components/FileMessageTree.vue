@@ -236,9 +236,13 @@ export default {
 
     showModelStructure(data) {
       backupFileApi.getView(data.id).then(res => {
-        if (res.isSuccess) {
+        if (res.success) {
+          // 设置窗口大小和其他特性
+          const windowFeatures = 'width=1300,height=1400,resizable=yes,scrollbars=yes,status=yes';
+          window.open(res.data, '_blank', windowFeatures);
+
           ElMessage({
-            message: "获取模型结构成功",
+            message: "获取模型结构成功，已在新窗口中打开",
             type: 'success',
             duration: 2 * 1000
           })

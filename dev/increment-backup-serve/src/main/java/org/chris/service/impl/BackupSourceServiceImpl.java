@@ -13,6 +13,7 @@ import org.chris.entity.BackupSource;
 import org.chris.entity.RemoteServer;
 import org.chris.entity.request.BackupSourceRequest;
 import org.chris.common.utils.JSchConnectUtil;
+import org.chris.service.BackupFileService;
 import org.chris.service.BackupSourceService;
 import org.chris.mapper.BackupSourceMapper;
 import org.chris.service.RemoteServerService;
@@ -31,6 +32,9 @@ public class BackupSourceServiceImpl extends ServiceImpl<BackupSourceMapper, Bac
         implements BackupSourceService {
     @Autowired
     private RemoteServerService remoteServerService;
+
+    @Autowired
+    private BackupFileService backupFileService;
 
     @Override
     public PageResponse<BackupSource> pageBackupSource(BackupSourceRequest sourceRequest) {
@@ -66,6 +70,15 @@ public class BackupSourceServiceImpl extends ServiceImpl<BackupSourceMapper, Bac
     @Override
     public void updateBackupNum(Long sourceId) {
         baseMapper.updateBackupNum(sourceId);
+    }
+
+    @Override
+    public void checkSourceRelevant(BackupSource newSource) {
+        Long sourceId = newSource.getId();
+        BackupSource oldSource = baseMapper.selectById(sourceId);
+        if (oldSource.getIsRemote()!=newSource.getIsRemote()||oldSource.getIsCompress()!=newSource.getIsCompress()||oldSource.getRootPath()!=newSource.getRootPath()) {
+            backupFileService.deleteBackupFileBySourceId(sourceId);
+        }
     }
 
     /**

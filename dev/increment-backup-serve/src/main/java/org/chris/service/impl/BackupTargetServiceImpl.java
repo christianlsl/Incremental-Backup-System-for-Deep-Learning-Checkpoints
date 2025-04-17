@@ -9,9 +9,11 @@ import org.chris.common.exception.ClientException;
 import org.chris.common.page.PageResponse;
 import org.chris.common.page.PageUtil;
 import org.chris.common.utils.JSchConnectUtil;
+import org.chris.entity.BackupSource;
 import org.chris.entity.BackupTarget;
 import org.chris.entity.RemoteServer;
 import org.chris.entity.request.BackupTargetRequest;
+import org.chris.service.BackupFileService;
 import org.chris.service.BackupTargetService;
 import org.chris.mapper.BackupTargetMapper;
 import org.chris.service.RemoteServerService;
@@ -27,6 +29,9 @@ public class BackupTargetServiceImpl extends ServiceImpl<BackupTargetMapper, Bac
         implements BackupTargetService {
     @Autowired
     private RemoteServerService remoteServerService;
+
+    @Autowired
+    private BackupFileService backupFileService;
 
     @Override
     public PageResponse<BackupTarget> pageBackupTarget(BackupTargetRequest pageRequest) {
@@ -53,6 +58,15 @@ public class BackupTargetServiceImpl extends ServiceImpl<BackupTargetMapper, Bac
     public void saveTarget(BackupTarget target) {
         checkTarget(target);
         baseMapper.insert(target);
+    }
+
+    @Override
+    public void checkTargetRelevant(BackupTarget newtarget) {
+        Long targetId = newtarget.getId();
+        BackupTarget oldTarget = baseMapper.selectById(targetId);
+        if (oldTarget.getIsRemote()!=newtarget.getIsRemote()||oldTarget.getTargetRootPath()!=newtarget.getTargetRootPath()) {
+            backupFileService.deleteBackupFileByTargetId(targetId);
+        }
     }
 
     /**

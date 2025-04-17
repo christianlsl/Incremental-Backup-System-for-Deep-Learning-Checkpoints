@@ -546,31 +546,130 @@ backupTargetRoot：目标目录路径
 
 
 # 启动方式
-为了降低用户的使用门槛，系统数据库选用SQLite，因此用户无需安装并配置数据库。此外在将后端打成jar包之前，先整合了前端打包之后的文件，所以最终只需要启动jar包即可启动整个系统
 
-![输入图片说明](ReadmePicture/image29.png)
-系统启动成功之后，访问`localhost:35589`即可
+### exe安装包
 
-![输入图片说明](ReadmePicture/30image.png)
+#### 相关软件
+
++ electron
++ inno-setup
++ Sqlite
+
+#### 打包文件夹结构
+
+ClientBuild:
+|-- increment-backup-serve-0.0.1-SNAPSHOT.jar ---- jar后端打包后的文件
+|-- incrementBackup-win32-x64 ---- Electron打包出来的文件夹
+|   |-- resources (Folder)
+|   |   |-- app (Folder)
+|   |   |   |-- stop.bat ---- 停止脚本
+|-- jre1.8.0_351 (Folder) ---- java安装目录中的jre
+|-- app.exe ---- netron服务接口
+|-- stop.bat ---- 同 javaclient-win32-x64/resources/app 中的stop.bat脚本，主要是避免相对路径不生效变成读取根目录下的stop.bat了
+|-- ClientRun.exe ---- C++打包出来的可执行文件
+
+1. 为了降低用户的使用门槛，系统数据库选用SQLite，因此用户无需安装并配置数据库。
+
+2. 将前端build之后的静态文件置于springboot项目的resources内，启动jar包即可启动整个系统，访问`localhost:35589`即可
+
+3. 模型文件分析使用fastapi结合netron，通过pyinstaller打包为后端接口exe文件
+
+   ```shell
+   pyinstaller -F -w app.py --add-data="templates;templates" --add-data="static;static" --add-data="D:\Anaconda\envs\Netron\Lib\site-packages\netron;netron"
+   ```
+
+4. 使用[electron-quick-start](https://github.com/electron/electron-quick-start)作为骨架
+
+   + 修改index.html和main.js后，执行package
+
+     ```shell
+     npm install electron-packager --save-dev
+     npm run packager
+     ```
+
+   + 每次关闭时执行stop.bat
+   
+     ```shell
+     @echo off
+     setlocal
+     
+     set java_port=35589
+     set netron_port=35592
+     
+     for /f "tokens=5" %%p in ('netstat -ano ^| findstr ":%java_port%"') do taskkill /pid %%p /f /t >nul 2>&1
+     for /f "tokens=5" %%p in ('netstat -ano ^| findstr ":%netron_port%"') do taskkill /pid %%p /f /t >nul 2>&1
+     
+     exit
+     ```
+
+5. 主启动程序
+
+   先通过jre启动jar包（前后端模块），并开启flask api（模型结构分析模块），通过cpp websocket每秒检测后端接口是否已经打开，检测到已打开则启动electron窗口，超时时间30秒。
+
+   ```c++
+   #include <iostream>
+   #include <cstdlib>
+   #include <string>
+   #include <winsock2.h>
+   #include <ws2tcpip.h>
+   #include <iostream>
+   #pragma comment(lib, "ws2_32.lib")
+   #pragma comment(lib, "wsock32.lib")
+   bool isPortOpen(int port) {
+       WSADATA wsaData;
+       WSAStartup(MAKEWORD(2, 2), &wsaData);
+       
+       SOCKET sock = socket(AF_INET, SOCK_STREAM, 0);
+       sockaddr_in addr = {0};
+       addr.sin_family = AF_INET;
+       addr.sin_port = htons(port);
+       addr.sin_addr.s_addr = inet_addr("127.0.0.1");
+       
+       bool open = (connect(sock, (sockaddr*)&addr, sizeof(addr)) == 0);
+       closesocket(sock);
+       WSACleanup();
+       return open;
+   }
+   
+   int main() {
+       // 执行第一行脚本
+       std::string script1 = "start /B ./app.exe> ./data/netron_log.log 2>&1 &";
+       system(script1.c_str());
+    
+       // 执行第二行脚本
+       std::string script2 = "start /b ./jre1.8.0_351/bin/javaw -jar ./increment-backup-serve-0.0.1-SNAPSHOT.jar> ./data/spring_log.log 2>&1 &";
+       system(script2.c_str());
+    
+   
+       std::string script3 = "start /b ./incrementBackup-win32-x64/incrementBackup.exe";
+   
+   
+       // 等待JAR服务的端口就绪
+       for (int i = 0; i < 30 && !isPortOpen(35589); ++i) {
+           Sleep(1000);
+       }
+       
+       // 执行第三行脚本
+       system(script3.c_str());
+       return 0;
+   }
+   ```
+
+   
+
 ## MYSQL方式启动
 首先创建数据库，然后运行如下 sql 来创建数据库的表结构
 
 ![输入图片说明](ReadmePicture/image31.png)
 项目目前有三种使用数据库的方式：
 1. 使用SQLite（优点：使用便捷；缺点：性能较差）
+
 2. 单纯使用MYSQL数据库，不使用分表（优点：性能较好；缺点：需要用户安装MYSQL数据库并创建备份数据库和相应表结构）
+
 3. 使用MYSQL数据库，并对数据量大的表进行分表（优点：将数据按照分片键分散到多个数据表中，可以提高单个数据源对应的查询效率）
-说明：使用不同的数据库连接方式，只保留相应的数据库连接信息即可，其他连接方式的代码要注释掉。如果需要自定义成其他数据库，自己修改配置文件的数据库配置即可
+  说明：使用不同的数据库连接方式，只保留相应的数据库连接信息即可，其他连接方式的代码要注释掉。如果需要自定义成其他数据库，自己修改配置文件的数据库配置即可
 
-![输入图片说明](ReadmePicture/image32.png)
-
-如果使用分表的方式，记住还需要修改`shardingsphere-config.yaml`文件的数据库连接信息
-
-![输入图片说明](ReadmePicture/image33.png)
-
-
-
-
+  
 
 # 系统现有不足
 - 文件压缩使用现成工具类GZIP进行，压缩较大的文件会出现失败，因此本系统只对`10MB`（目前本人没有太多压缩需求，因此不对文件极限压缩大小进行压缩，大家有需求可以自由发挥）以下的文件进行压缩，这个参数可以在代码中进行修改

@@ -105,8 +105,8 @@
       <el-form :model="addOrUpdateBackupTargetForm">
         <el-form-item label="备份目标类型" :label-width="110" required>
           <el-radio-group v-model="addOrUpdateBackupTargetForm.isRemote">
-            <el-radio-button label="false">本地</el-radio-button>
-            <el-radio-button label="true">服务器</el-radio-button>
+            <el-radio-button value="false">本地</el-radio-button>
+            <el-radio-button value="true">服务器</el-radio-button>
           </el-radio-group>
         </el-form-item>
         <el-form-item v-if="addOrUpdateBackupTargetForm.isRemote == 'true'" label="服务器地址" :label-width="110">
@@ -282,7 +282,7 @@ export default {
           // 情况表单
           this.addOrUpdateBackupTargetForm = {};
           ElMessage({
-            message: "修改成功",
+            message: "修改成功，并已删除与该数据目标相关的备份文件",
             type: 'success',
             duration: 2 * 1000
           })

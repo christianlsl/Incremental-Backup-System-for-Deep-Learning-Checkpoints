@@ -18,6 +18,10 @@ public interface BackupFileMapper extends BaseMapper<BackupFile> {
 
     List<BackupFile> pageBackupFile(@Param("request") BackupFileRequest request);
 
+    void deleteBackupFileBySourceId(@Param("backupSourceId") long backupSourceId);
+
+    void deleteBackupFileByTargetId(@Param("backupTargetId") long backupTargetId);
+
     Long selectID();
 
     List<BackupFile> selectListByBiggerID(@Param("id") Long id);

@@ -17,7 +17,6 @@ import org.springframework.web.util.UriUtils;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-
 @RestController
 @RequestMapping("/file")
 public class FileController {
@@ -89,7 +88,8 @@ public class FileController {
      * @return
      */
     @GetMapping("/listChildrenBySourceIdAndFatherId")
-    public Result listChildrenBySourceIdAndFatherId(@RequestParam("sourceId") Long sourceId, @RequestParam("fatherId") Long fatherId) {
+    public Result listChildrenBySourceIdAndFatherId(@RequestParam("sourceId") Long sourceId,
+            @RequestParam("fatherId") Long fatherId) {
         List<BackupFile> messageList = fileService.listChildrenBySourceIdAndFatherId(sourceId, fatherId);
         return Results.success(messageList);
     }
@@ -97,15 +97,17 @@ public class FileController {
     @GetMapping("/getView")
     public Result getView(@RequestParam("backupFileId") String backupFileId) {
         BackupFile backupFile = fileService.getById(backupFileId);
-        if(backupFile.getTargetServerId()==null){
-            fileService.getView(backupFile.getTargetFilePath());
-        } else if (backupFile.getSourceServerId()==null) {
-            fileService.getView(backupFile.getSourceFilePath());
-        }
-        else {
+        String filePath;
+        if (backupFile.getTargetServerId() == null) {
+            filePath = backupFile.getTargetFilePath();
+        } else if (backupFile.getSourceServerId() == null) {
+            filePath = backupFile.getSourceFilePath();
+        } else {
             return Results.failure("无法分析远程服务器上的文件，请备份至本地");
         }
-        return Results.success();
+        if (fileService.getView(filePath)) {
+            return Results.success("http://127.0.0.1:35592/?modelFile=" + filePath);
+        }
+        return Results.failure();
     }
 }
-

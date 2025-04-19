@@ -1,39 +1,36 @@
-package org.chris;
-
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import org.chris.entity.BackupFile;
-import org.chris.entity.BackupTask;
-import org.chris.mapper.BackupFileMapper;
-import org.chris.service.BackupTaskService;
-import org.junit.jupiter.api.Test;
-import org.junit.runner.RunWith;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringRunner;
-
-import java.util.List;
-
-//@SpringBootTest
-@RunWith(SpringRunner.class)
-@ContextConfiguration(classes = {IncrementBackupServeApplication.class})
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class IncrementBackupServeApplicationTests {
-
-//    @Autowired
-//    private BackupTaskService backupTaskService;
-//    @Autowired
-//    private BackupFileMapper backupFileMapper;
+//package org.chris;
 //
+//import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+//import org.chris.entity.BackupFile;
+//import org.chris.entity.BackupTask;
+//import org.chris.mapper.BackupFileMapper;
+//import org.chris.service.BackupTaskService;
+//import org.junit.jupiter.api.Test;
+//import org.junit.runner.RunWith;
+//import org.springframework.beans.factory.annotation.Autowired;
+//import org.springframework.boot.test.context.SpringBootTest;
+//import org.springframework.test.context.ContextConfiguration;
+//import org.springframework.test.context.junit4.SpringRunner;
+//
+//import java.util.List;
+//
+////@SpringBootTest
+//@RunWith(SpringRunner.class)
+//@ContextConfiguration(classes = {IncrementBackupServeApplication.class})
+//@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+//class IncrementBackupServeApplicationTests {
+//
+////    @Autowired
+////    private BackupTaskService backupTaskService;
+////    @Autowired
+////    private BackupFileMapper backupFileMapper;
+////
 ////    @Test
 ////    void testGetSource() {
 ////        BackupSource source = backupSourceService.getById("7392442370742026240");
 ////        System.out.println(source.getRemoteServerId());
 ////    }
 //
-//    @Test
-//    void contextLoads() {
-//    }
 //
 ////    @Test
 ////    void dasd(){
@@ -61,6 +58,7 @@ class IncrementBackupServeApplicationTests {
 ////        Long maxId = backupFileMapper.getMaxId();
 ////        System.out.println("maxId：" + maxId);
 //        Long id = backupFileMapper.selectID();
+//        Long id = backupFileMapper.selectID();
 //        System.out.println("id：" + id);
 //        System.out.println("查id时间：" + (System.currentTimeMillis() - start) + "ms");
 //        start = System.currentTimeMillis();
@@ -84,4 +82,4 @@ class IncrementBackupServeApplicationTests {
 //
 //
 //    }
-}
+//}

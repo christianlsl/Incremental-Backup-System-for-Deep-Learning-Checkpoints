@@ -1,4 +1,4 @@
-# 项目概述
+# 深度学习数据增量备份系统
 
 技术架构：SpringBoot、MySQL、SQLite、MybatisPlus、SharingSphere、Vue、Echarts(有时间再加)
 
